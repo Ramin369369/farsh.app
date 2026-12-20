@@ -1,0 +1,40 @@
+name = "farsh-identify"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+# At most 6 calls per minute from one address (each identification uses 2).
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "1001"
+simple = { limit = 6, period = 60 }
+
+# Credits, purchases and limits are kept here. Create it with `npx wrangler d1 create farsh`
+# and paste the database_id it prints.
+[[d1_databases]]
+binding = "DB"
+database_name = "farsh"
+database_id = "PASTE-DATABASE-ID-HERE"
+
+[vars]
+# The cheaper model (about half the price of Opus). Change to "claude-opus-5-5" for the strongest.
+MODEL = "claude-sonnet-5-5"
+EFFORT = "medium"
+# Free identifications every new user gets, so they can try it once before paying.
+FREE_CREDITS = "2"
+# Limits: identifications per user per day, and for the whole app per calendar month.
+DAILY_LIMIT = "10"
+MONTHLY_LIMIT = "1500"
+# Owner pass: account ids with unlimited free Photo AI (no credits, no limits). Find yours in the
+# app: Identify > Photo AI > Buy more, at the bottom of the shop. Separate several with commas.
+OWNER_ACCOUNTS = ""
+# Must match capacitor.config.json appId and the products you create in App Store Connect.
+BUNDLE_ID = "com.CHANGEME.farsh"
+PRODUCTS = '{"com.CHANGEME.farsh.identify5": 5, "com.CHANGEME.farsh.identify20": 20}'
+
+# Secrets (set with `npx wrangler secret put NAME`, never written here):
+#   ANTHROPIC_API_KEY  your Claude API key from console.anthropic.com
+#   APP_TOKEN          the same string as appToken in the app's www/config.js
+#   APPLE_ISSUER_ID    App Store Connect > Users and Access > Integrations > In-App Purchase: Issuer ID
+#   APPLE_KEY_ID       the Key ID of the In-App Purchase key you generate there
+#   APPLE_PRIVATE_KEY  the whole contents of the downloaded .p8 file

@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Secrets: never commit these
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+*.p8
+*.pem
+*.key
+*.mobileprovision
+*.p12
+
+# Cloudflare / wrangler local state
+.wrangler/
+
+# Xcode / iOS build output
+DerivedData/
+xcuserdata/
+*.xcuserstate
+build/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

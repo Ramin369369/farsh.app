@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farsh rug identifier</title>
+<meta name="claude:search" content="A Persian rug encyclopaedia, identifier and quiz with day and night themes. Photograph a rug's front, back, motifs and border, and the app suggests likely weaving regions with confidence, asking for extra close-ups when unsure. Browse about 117 weaving cities, villages and tribes on a map of Iran, each with a drawn typical design and a magnified back showing its knots, plus a labelled rug anatomy with Persian names, knot diagrams, motifs, dyes and history. Looks like a carpet: indigo border band, madder red and saffron.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Vazirmatn:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday reference and tool, calm and crafted
+   IDEA a carpet: indigo outer border with guard stripes framing an ivory field where the photos are laid
+   PICTURE the photo field (identify), a map of Iran with every weaving centre, drawn rugs and knot diagrams
+   COLOUR white ground, indigo #1f2d5c dominant, madder #a3242b support, saffron #d9a521 accent
+   TYPE Marcellus display + Alegreya Sans text + Vazirmatn for Persian
+   LAYOUT header band with tabs; two columns on laptop; phone stacks title, picture, controls */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10162a);--ink:light-dark(#1a1d29,#ece6da);--mute:light-dark(#5d6070,#a9a8b4);--ind:light-dark(#1f2d5c,#2a3a74);--mad:light-dark(#a3242b,#e0646a);--saf:light-dark(#b8860b,#e3b648);--field:light-dark(#f6f1e7,#182041);--line:light-dark(#e2dccf,#2c355a);--card:light-dark(#fffdf9,#151c36)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.1;letter-spacing:-.01em;margin:0 0 .4em;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,44px)}h2{font-size:clamp(24px,3.4vw,32px)}h3{font-size:20px}
+p{margin:0 0 .8em;max-width:70ch}
+a{color:var(--mad)}
+svg{display:block}
+.fa{font-family:Vazirmatn,Tahoma,sans-serif;direction:rtl;unicode-bidi:isolate}
+.tr{font-style:italic;color:var(--mute)}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+.band{padding-block:clamp(20px,3vw,44px);padding-inline:max(5vw,16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--ind);color:#f5efe3}
+header::after{content:"";display:block;height:14px;background:repeating-linear-gradient(90deg,#a3242b 0 14px,#d9a521 14px 18px,#a3242b 18px 32px,#f5efe3 32px 36px)}
+header .band{padding-block:22px 12px}
+header p{color:#d8d2e6;margin:0}
+nav{display:flex;gap:4px;overflow-x:auto;margin-top:16px;scrollbar-width:none}
+nav a{flex:none;color:#f5efe3;text-decoration:none;padding:10px 14px;border-radius:8px 8px 0 0;min-height:44px}
+nav a[aria-current]{background:#f5efe3;color:#1f2d5c;font-weight:700}
+main section{display:none}main section.on{display:block}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 18px;border-radius:10px;border:1.5px solid var(--ind);background:var(--card);color:var(--ink);cursor:pointer;font-weight:500}
+.btn.pri{background:var(--mad);border-color:var(--mad);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible,nav a:focus-visible,.slot:focus-within,.chip:focus-visible,.rcard:focus-visible{outline:3px solid var(--saf);outline-offset:2px}
+.idgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}
+.rug{background:var(--ind);padding:14px;border-radius:6px;box-shadow:inset 0 0 0 4px var(--ind),inset 0 0 0 6px var(--saf),inset 0 0 0 10px var(--ind),inset 0 0 0 12px var(--mad)}
+.fieldin{background:var(--field);border-radius:2px;padding:16px;margin:6px}
+.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.slot{position:relative;border:1.5px dashed color-mix(in srgb,var(--ind) 45%,transparent);border-radius:10px;background:var(--card);min-height:150px;display:flex;flex-direction:column;overflow:hidden}
+.qwarn{position:absolute;top:6px;left:6px;right:6px;background:color-mix(in srgb,var(--mad) 88%,transparent);color:#fff;font-size:12px;padding:3px 8px;border-radius:6px;width:max-content;max-width:calc(100% - 12px)}.tips{margin:6px 0 12px;font-size:14px}.tips summary{cursor:pointer;font-weight:600}.tips li{margin:4px 0}.slot.main{grid-column:1/-1;min-height:220px}
+.slot.ask{border:2.5px solid var(--saf);box-shadow:0 0 0 4px color-mix(in srgb,var(--saf) 25%,transparent)}
+.slot .ph{flex:1;display:grid;place-items:center;text-align:center;padding:12px;color:var(--mute);font-size:15px}
+.slot img{width:100%;height:100%;object-fit:cover;flex:1;min-height:120px;max-height:260px;display:block}
+.slot .bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 8px;border-top:1px solid var(--line);font-size:15px}
+.slot .bar b{flex:1;font-weight:700}
+.slot label,.slot .x{min-height:36px;min-width:36px;display:inline-grid;place-items:center;border-radius:8px;border:1px solid var(--line);padding:0 10px;cursor:pointer;background:var(--bg);font-size:14px}
+.slot input{position:absolute;width:1px;height:1px;opacity:0}
+.extra{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-top:14px}
+.extra label{font-size:14px;color:var(--mute);display:grid;gap:4px}
+.extra input,.extra select,.extra textarea{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);width:100%}
+.go{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.note{font-size:14px;color:var(--mute)}
+.verdict{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:var(--field);margin-bottom:14px}
+.dot{flex:none;width:12px;height:12px;border-radius:50%;margin-top:7px;background:var(--saf)}
+.cand{padding:12px 0;border-bottom:1px solid var(--line)}
+.cand .hd{display:flex;align-items:baseline;gap:10px}
+.cand .hd a{font-family:Marcellus,serif;font-size:22px;color:var(--ink);text-decoration:none;flex:1}
+.cand .pc{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.meter{height:10px;background:var(--field);border-radius:5px;margin:6px 0 8px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--mad);border-radius:5px;transition:width .6s}
+.cand ul{margin:0;padding-left:1.1em;font-size:15px}
+.cand li.y::marker{content:"+ ";color:#2f7d4a;font-weight:700}
+.cand li.n::marker{content:"− ";color:var(--mad);font-weight:700}
+.asks{margin-top:16px;padding:14px;border-radius:10px;background:color-mix(in srgb,var(--saf) 14%,var(--bg));border:1px solid color-mix(in srgb,var(--saf) 50%,transparent)}
+.asks ol{margin:6px 0 0;padding-left:1.2em}
+.asks li{margin-bottom:8px}
+.think{display:flex;gap:12px;align-items:center;color:var(--mute)}
+.loom{width:42px;height:28px;background:repeating-linear-gradient(90deg,var(--ind) 0 3px,transparent 3px 7px);position:relative;overflow:hidden;border-radius:3px}
+.loom::after{content:"";position:absolute;left:0;right:0;height:5px;background:var(--mad);animation:weave 1.4s infinite}
+@keyframes weave{from{top:-5px}to{top:28px}}
+@media (prefers-reduced-motion:reduce){.loom::after{animation:none;top:12px}.meter i{transition:none}}
+.hist{display:grid;gap:8px;margin-top:10px}
+.hist button{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:6px;cursor:pointer;min-height:52px}
+.hist img{width:52px;height:52px;object-fit:cover;border-radius:6px}
+.mapgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}
+.fig{position:relative;min-height:400px;background:var(--field);border-radius:8px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig svg text{paint-order:stroke;stroke:var(--field);stroke-width:4px;font-size:13px;fill:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:6px 14px;min-height:40px;cursor:pointer;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center}
+.chip[aria-pressed=true]{background:var(--ind);color:#fff;border-color:var(--ind)}
+.rlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(14em,1fr));gap:10px}
+.rcard{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;padding:8px 12px 8px 8px;border:1px solid var(--line);border-radius:10px;background:var(--card);text-decoration:none;color:var(--ink)}
+.rcard .mini{width:44px;height:66px}
+.rcard b{font-family:Marcellus,serif;font-weight:400;font-size:18px;display:block;line-height:1.15}
+.rcard span{font-size:14px;color:var(--mute)}
+.area h3{margin:22px 0 8px}
+.detail{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.detail h2 .fa{font-size:.7em;color:var(--mute);margin-left:12px}
+.pics{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:14px;margin:12px 0}
+.pics figure{margin:0}
+.pics figcaption{font-size:13px;color:var(--mute);margin-top:4px;line-height:1.35}
+.pics .ill svg{width:100%;height:auto;max-height:280px}
+.chips.scrollx{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding-bottom:4px}.chips.scrollx .chip{flex:none}
+.pics .bk svg{width:100%;height:auto;border-radius:6px}
+.pics .kn svg{width:120px;height:auto;margin-top:8px}
+.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;font-size:16px}
+.kv dt{color:var(--mute)}.kv dd{margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:700;background:var(--field)}
+td.ic{width:64px}td.ic svg{width:52px;height:auto}td.ic.r svg{width:40px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(18em,1fr));gap:24px}
+.score .row{display:grid;grid-template-columns:9em minmax(0,1fr) 3em;gap:10px;align-items:center;padding:4px 0}
+.score .row a{color:var(--ink)}
+.score .row span{text-align:right;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-family:"Alegreya Sans",sans-serif;font-size:13px;padding:1px 8px;border-radius:10px;background:var(--field);color:var(--mute);margin-left:6px;vertical-align:middle}
+.anat{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:28px;align-items:start}
+.anat .pic svg{width:100%;max-width:420px;height:auto;margin:0 auto}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.legend li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:4px 12px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line)}
+.legend .n{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font-weight:700;font-size:14px}
+.legend .fa{font-size:20px;font-weight:600;text-align:end}
+.legend p{grid-column:2/-1;margin:0;font-size:15px;color:var(--mute)}
+.knots{display:grid;grid-template-columns:repeat(auto-fill,minmax(15em,1fr));gap:14px}
+.knot{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px}
+.knot svg{width:100%;max-width:200px;height:auto;margin:0 auto 8px;background:var(--field);border-radius:8px}
+.knot .fa{font-size:20px;font-weight:600;display:block}
+.knot p{font-size:15px;margin:4px 0 0}
+.layg{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5em,1fr));gap:12px}
+.layg figure{margin:0;text-align:center}
+.layg svg{width:100%;max-width:110px;height:auto;margin:0 auto}
+.layg figcaption{font-size:14px;line-height:1.3;margin-top:4px}
+.layg .fa{display:block;font-size:16px;font-weight:600}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.searchbox{position:relative;width:min(340px,100%)}
+.searchbox input{width:100%;min-height:44px;border-radius:10px;border:1px solid #4a5a8f;background:#2a3a6e;color:#f5efe3;padding:8px 12px}
+.searchbox input::placeholder{color:#c9c3da}
+#sresults{position:absolute;z-index:20;top:48px;left:0;right:0;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.25);max-height:70vh;overflow:auto}
+#sresults a{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:center;padding:8px 12px;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
+#sresults a:hover,#sresults a:focus{background:var(--field)}
+#sresults .mini svg,.mini img{width:34px;height:50px;object-fit:contain}
+.seg{display:inline-flex;border:1px solid #4a5a8f;border-radius:10px;overflow:hidden}
+.seg button{background:transparent;color:#f5efe3;border:0;min-height:44px;padding:6px 12px;cursor:pointer}
+.seg button[aria-pressed=true]{background:#f5efe3;color:#1f2d5c;font-weight:700}
+.seg button:focus-visible{outline:3px solid var(--saf);outline-offset:-3px}
+.dtools{float:right;display:flex;gap:6px;margin:-4px 0 6px 8px}
+.cmpgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.cmpcol h3 a{color:var(--ink);text-decoration:none}
+.cmppics{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:10px;align-items:start}
+.cmppics svg{width:100%;height:auto;max-height:260px;border-radius:6px}
+.cmpt th{width:9em}.cmpt tr.df td{background:color-mix(in srgb,var(--saf) 16%,transparent)}
+select{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:6px 10px;max-width:15em}
+.qscore{display:flex;flex-wrap:wrap;gap:8px 22px;margin:10px 0;font-variant-numeric:tabular-nums}
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;max-width:760px}
+.qprompt{font-family:Marcellus,serif;font-size:22px;margin-bottom:10px}
+.qprompt .big{font-size:30px;font-weight:600}
+.qpic{display:grid;place-items:center;margin-bottom:12px}
+.qpic .ill svg{height:280px;width:auto;max-width:100%}
+.qpic .bk svg{width:min(100%,420px);height:auto;border-radius:8px}
+.qpic>svg{width:110px;height:110px}
+.qopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.qo{justify-content:flex-start;text-align:left;border-color:var(--line)}
+.qo.ok{background:#2f7d4a;border-color:#2f7d4a;color:#fff;opacity:1}
+.qo.no{background:var(--mad);border-color:var(--mad);color:#fff;opacity:1}
+.good{color:#2f7d4a}.bad{color:var(--mad)}
+#qfb p{margin-top:12px}
+.anat .pic [data-n]{cursor:pointer}
+.anat .pic [data-n].hl circle{fill:#d9a521;transform-box:fill-box;transform-origin:center;animation:pulse .6s 2}
+.legend li{cursor:pointer;border-radius:8px;padding-inline:6px}
+.legend li.hl{background:color-mix(in srgb,var(--saf) 18%,transparent)}
+@keyframes pulse{50%{transform:scale(1.35)}}
+@media (prefers-reduced-motion:reduce){.anat .pic [data-n].hl circle{animation:none}}
+@media(max-width:600px){.cmpgrid,.qopts{grid-template-columns:minmax(0,1fr)}.cmppics{grid-template-columns:minmax(0,.6fr) minmax(0,1.4fr)}.qpic .ill svg{height:220px}.tools{width:100%}.searchbox{width:100%}}
+footer{border-top:14px solid var(--ind);color:var(--mute);font-size:14px}
+@media(max-width:820px){.idgrid,.mapgrid,.anat{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:grid;grid-template-columns:7em minmax(0,1fr);gap:8px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--mute)}.stack td.ic{width:auto}.slots{gap:8px}.slot{min-height:120px}.score .row{grid-template-columns:7em minmax(0,1fr) 2.6em}.pics{grid-template-columns:minmax(0,1fr)}.pics .ill svg{max-height:220px}.fig{min-height:300px}}
+
+/* ---- rug UI: kilim end band, swinging fringe, border ribbons, weave-in ---- */
+header::after{height:16px;background:
+ url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='16'%3E%3Crect width='24' height='16' fill='%231f2d5c'/%3E%3Crect y='1' width='24' height='1.5' fill='%23f5efe3'/%3E%3Crect y='13.5' width='24' height='1.5' fill='%23f5efe3'/%3E%3Cpath d='M12 3.5 16.5 8 12 12.5 7.5 8Z' fill='%23a3242b'/%3E%3Cpath d='M12 6 14 8 12 10 10 8Z' fill='%23d9a521'/%3E%3Cpath d='M0 3.5 4.5 8 0 12.5ZM24 3.5 19.5 8 24 12.5Z' fill='%23d9a521'/%3E%3C/svg%3E") repeat-x left center/24px 16px}
+.fringe{position:relative;z-index:3;height:38px;margin-bottom:-12px;display:flex;justify-content:space-between;padding-inline:6px;overflow:hidden;cursor:pointer;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+.fringe.end{margin:0}
+.fringe i{flex:none;position:relative;display:block;width:6px;height:var(--h,30px);transform-origin:50% 0;will-change:transform}
+.fringe i::before{content:"";position:absolute;left:1px;right:1px;top:0;height:5px;border-radius:1px;background:var(--k,#a3242b)}
+.fringe i::after{content:"";position:absolute;left:0;right:0;top:5px;bottom:0;background:repeating-linear-gradient(90deg,var(--yarn) 0 1px,var(--yarn2) 1px 2px);clip-path:polygon(25% 0,75% 0,100% 100%,0 100%);border-radius:0 0 2px 2px}
+:root{--yarn:light-dark(#efe6d2,#d6ccb6);--yarn2:light-dark(#d7caae,#b3a78e)}
+footer{border-top:0;margin-top:30px}
+.foot-band{background:var(--ind);color:#d8d2e6;padding:18px max(5vw,16px);font-size:14px}
+.foot-band::before,.foot-band::after{content:"";display:block;height:16px;margin:-18px calc(-1 * max(5vw,16px)) 14px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='16'%3E%3Crect width='24' height='16' fill='%231f2d5c'/%3E%3Crect y='1' width='24' height='1.5' fill='%23f5efe3'/%3E%3Crect y='13.5' width='24' height='1.5' fill='%23f5efe3'/%3E%3Cpath d='M12 3.5 16.5 8 12 12.5 7.5 8Z' fill='%23a3242b'/%3E%3Cpath d='M12 6 14 8 12 10 10 8Z' fill='%23d9a521'/%3E%3Cpath d='M0 3.5 4.5 8 0 12.5ZM24 3.5 19.5 8 24 12.5Z' fill='%23d9a521'/%3E%3C/svg%3E") repeat-x left center/24px 16px}
+.foot-band::after{margin:14px calc(-1 * max(5vw,16px)) -18px}
+.foot-band .wrap{max-width:1240px}
+/* nav as kilim tabs */
+nav a{position:relative}
+nav a:hover{background:rgb(255 255 255/.08)}
+nav a::after{content:"";position:absolute;left:12px;right:12px;bottom:4px;height:5px;background:#d9a521;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='5'%3E%3Cpath d='M0 5 5 0 10 5Z'/%3E%3C/svg%3E") repeat-x left/10px 5px;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='5'%3E%3Cpath d='M0 5 5 0 10 5Z'/%3E%3C/svg%3E") repeat-x left/10px 5px;transform:scaleX(0);transition:transform .25s}
+nav a:hover::after{transform:scaleX(1)}
+nav a[aria-current]::after{transform:scaleX(1);background:#a3242b}
+nav a[aria-current]::before{content:"";display:inline-block;width:7px;height:7px;margin-right:8px;vertical-align:2px;background:#a3242b;transform:rotate(45deg)}
+/* border ribbon under section titles */
+section>.wrap>h2::after,.idgrid>div>h2::after{content:"";display:block;width:min(220px,70%);height:10px;margin-top:10px;background:linear-gradient(90deg,var(--mad),var(--saf));-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='10'%3E%3Cpath d='M5 1 9 5 5 9 1 5Z'/%3E%3Crect x='13' y='4' width='3' height='2'/%3E%3Crect x='0' y='0' width='20' height='.8'/%3E%3Crect x='0' y='9.2' width='20' height='.8'/%3E%3C/svg%3E") repeat-x left/20px 10px;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='10'%3E%3Cpath d='M5 1 9 5 5 9 1 5Z'/%3E%3Crect x='13' y='4' width='3' height='2'/%3E%3Crect x='0' y='0' width='20' height='.8'/%3E%3Crect x='0' y='9.2' width='20' height='.8'/%3E%3C/svg%3E") repeat-x left/20px 10px}
+/* faint warp texture */
+main{background-image:repeating-linear-gradient(90deg,color-mix(in srgb,var(--ink) 1.6%,transparent) 0 1px,transparent 1px 6px)}
+/* views weave in row by row */
+main section.on{animation:weavein .5s steps(10,end)}
+@keyframes weavein{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+/* theme switch icons */
+.seg button{display:inline-flex;align-items:center;gap:6px}
+.seg svg{width:16px;height:16px;transition:transform .5s}
+.seg button[aria-pressed=true] svg{transform:rotate(360deg)}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+@media (prefers-reduced-motion:reduce){main section.on{animation:none}.seg svg{transition:none}nav a::after{transition:none}}
+
+/* ---- v5 header: logo only, single-colour pile texture, search below ---- */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
+header{background-color:var(--ind);background-image:
+ url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"),
+ repeating-linear-gradient(0deg,rgb(0 0 0/.16) 0 1px,transparent 1px 4px),
+ repeating-linear-gradient(90deg,rgb(255 255 255/.045) 0 1px,transparent 1px 2px,rgb(0 0 0/.07) 2px 3px);
+ box-shadow:inset 0 -10px 18px -12px rgb(0 0 0/.45)}
+header .band{padding-block:14px 10px}
+.top{align-items:center}
+.logo{display:inline-flex;align-items:center;text-decoration:none;min-height:68px}
+#logoSlot{display:block;height:68px}
+#logoSlot img{height:68px;width:68px;display:block;border-radius:14px;box-shadow:0 0 0 2px #d9a521,0 3px 10px rgb(60 40 10/.35);transition:transform .6s}
+.logo:hover #logoSlot img{transform:rotate(-6deg) scale(1.04)}
+@media (prefers-reduced-motion:reduce){#logoSlot img{transition:none}}
+nav a,nav a:link,nav a:visited{color:#f5efe3!important;text-shadow:0 1px 1px rgb(0 0 0/.35)}
+nav a[aria-current],nav a[aria-current]:link,nav a[aria-current]:visited{background:#f5efe3!important;color:#1f2d5c!important;text-shadow:none}
+.searchrow{padding-block:22px 0!important;display:flex;justify-content:center}
+.searchrow .searchbox{width:min(560px,100%)}
+.searchrow .searchbox input{background:var(--card);color:var(--ink);border:1.5px solid color-mix(in srgb,var(--ind) 45%,var(--line));border-radius:999px;padding:10px 18px 10px 42px;min-height:48px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%23888' stroke-width='2'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='m12.5 12.5 4 4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:16px center}
+.searchrow .searchbox input::placeholder{color:var(--mute)}
+.searchrow .searchbox input:focus{outline:3px solid var(--saf);outline-offset:2px}
+.searchrow #sresults{top:54px}
+.searchrow+main section.band{padding-top:clamp(16px,2.4vw,30px)}
+
+/* ---- v6: pastel beige fluffy pile header ---- */
+:root{--wool:light-dark(#eee2cb,#c8baa0);--woolink:#2a2419}
+header,.foot-band{color:var(--woolink);background-color:var(--wool)!important;background-image:
+ url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeGaussianBlur stdDeviation='.6'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .98 0 0 0 0 .94 0 0 0 1.6 -.75'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23a)'/%3E%3C/svg%3E"),
+ url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' seed='9' stitchTiles='stitch'/%3E%3CfeGaussianBlur stdDeviation='.5'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .33 0 0 0 0 .2 0 0 0 1.5 -.8'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23b)'/%3E%3C/svg%3E"),
+ repeating-linear-gradient(0deg,rgb(120 95 60/.07) 0 1px,transparent 1px 3px)!important;
+ box-shadow:inset 0 10px 14px -10px rgb(255 255 255/.7),inset 0 -12px 16px -10px rgb(90 70 40/.35)}
+header p{color:#5b4f3c}
+nav a,nav a:link,nav a:visited{color:#2a2419!important;text-shadow:0 1px 0 rgb(255 255 255/.45);font-weight:500}
+nav a:hover{background:rgb(90 70 40/.08)}
+nav a[aria-current],nav a[aria-current]:link,nav a[aria-current]:visited{background:#1f2d5c!important;color:#f5efe3!important;text-shadow:none}
+nav a[aria-current]::before{background:#d9a521}
+nav a[aria-current]::after{background:#d9a521}
+nav a::after{background:#a3242b}
+.seg{border-color:rgb(42 36 25/.35);background:rgb(255 255 255/.25)}
+.seg button{color:#2a2419}
+.seg button[aria-pressed=true]{background:#1f2d5c;color:#f5efe3}
+/* seas on the map */
+.sea{fill:light-dark(#cfe2e8,#1d3a4a);stroke:light-dark(#9cc3cf,#2f5c70);stroke-width:1}
+.sealab{font-style:italic;fill:light-dark(#2e6377,#8fc3d4);font-size:12px;letter-spacing:.06em;pointer-events:none}
+.sealab.big{font-size:13px;font-weight:700}
+.sealab .fa{font-style:normal;font-weight:600;letter-spacing:0}
+.foot-band{min-height:136px;padding:0!important;display:flex;flex-direction:column}
+.foot-band::before{display:none!important}
+.foot-band::after{margin:auto 0 0!important}
+
+/* ---- rug map (atlas) ---- */
+.atlas-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;align-items:start}
+.atlas-wrap{position:relative;border-radius:16px;overflow:hidden;background:light-dark(#dfeef2,#132634);box-shadow:inset 0 0 0 1px var(--line)}
+#atlas{position:relative}
+#atlas svg{width:100%;height:auto;aspect-ratio:1020/940;max-height:78vh;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#atlas svg:active{cursor:grabbing}
+.a-sea-bg{fill:light-dark(#dfeef2,#132634)}
+.a-sea{fill:light-dark(#cfe4ea,#1a3346)}
+.a-sealab text{font-style:italic;font-size:calc(17px / var(--z,1));fill:light-dark(#2e6377,#8fc3d4);letter-spacing:.05em;pointer-events:none}
+.a-sealab .pg{font-weight:700;font-size:calc(20px / var(--z,1))}
+.a-sealab .fa{font-style:normal;font-weight:600;letter-spacing:0}
+.a-land{fill:#efe6d2}
+.a-cell{stroke:#fbf6ea;stroke-width:calc(3px / var(--z,1));stroke-linejoin:round;cursor:pointer;transition:filter .35s,opacity .35s}
+.a-cell:hover{filter:brightness(1.12) saturate(1.1)}
+.has-sel .a-cell:not(.on){filter:saturate(.35) brightness(.9)}
+.a-outline{fill:none;stroke:light-dark(#5b4630,#e8dcc2);stroke-width:calc(2.5px / var(--z,1));pointer-events:none}
+#aMorph{pointer-events:none}
+.a-route .rt-base{fill:none;stroke:rgb(255 250 240/.75);stroke-width:calc(7px / var(--z,1));stroke-linecap:round;stroke-linejoin:round}
+.a-route .rt-dash{fill:none;stroke-width:calc(3.5px / var(--z,1));stroke-dasharray:calc(10px / var(--z,1)) calc(8px / var(--z,1));stroke-linecap:round;stroke-linejoin:round;animation:rtflow 1.6s linear infinite}
+.a-route .rt-caravan{stroke:#fff;stroke-width:2;r:calc(5.5px / var(--z,1))}
+.a-route{transition:opacity .25s;pointer-events:visibleStroke}
+.a-route.dim{opacity:.15}
+@keyframes rtflow{to{stroke-dashoffset:calc(-36px / var(--z,1))}}
+.a-pl{stroke:#fff;stroke-width:calc(1.2px / var(--z,1));r:calc(3.4px / var(--z,1));opacity:0;transition:opacity .3s;cursor:pointer}
+.zoomed .a-pl{opacity:1}
+.a-hs{cursor:pointer;outline:none}
+.a-hs .core{stroke:#fff;stroke-width:2.5;transition:transform .25s}
+.a-hs .ring{fill:none;stroke:#fff;stroke-width:2.5;opacity:.9;transform-box:fill-box;transform-origin:center;animation:hsPulse 2.2s ease-out infinite}
+.a-hs:nth-child(3n) .ring{animation-delay:.7s}.a-hs:nth-child(3n+1) .ring{animation-delay:1.4s}
+@keyframes hsPulse{0%{transform:scale(.7);opacity:.95}100%{transform:scale(2.6);opacity:0}}
+.a-hs text{font:600 19px "Alegreya Sans",sans-serif;fill:#fff;paint-order:stroke;stroke:#2a1c0c;stroke-width:4px;stroke-linejoin:round;opacity:0;transition:opacity .25s;pointer-events:none}
+.a-hs.major text,.zoomed .a-hs text,.a-hs:hover text,.a-hs:focus text,.a-hs.on text{opacity:1}
+.a-hs{transform-box:fill-box}
+#aHots .a-hs>*{scale:calc(1 / var(--z,1));transform-origin:0 0}
+.a-hs:hover .core,.a-hs:focus .core{transform:scale(1.35)}
+.a-hs.on .core{fill:var(--saf);transform:scale(1.5)}
+.a-hs.on text{font-size:23px}
+.has-sel .a-hs:not(.on){opacity:.55}
+.a-link path{fill:none;stroke:#fff;stroke-width:calc(2.5px / var(--z,1));stroke-dasharray:var(--len) var(--len);stroke-dashoffset:var(--len);animation:lnk 1s var(--d) ease-out forwards;filter:drop-shadow(0 0 2px rgb(0 0 0/.6))}
+.a-link circle{fill:var(--saf);stroke:#fff;stroke-width:calc(1.5px / var(--z,1));r:calc(4.5px / var(--z,1));opacity:0;animation:lnkf .4s calc(var(--d) + .8s) forwards;cursor:pointer}
+.a-link text{font:600 calc(17px / var(--z,1)) "Alegreya Sans",sans-serif;fill:#fff;paint-order:stroke;stroke:#2a1c0c;stroke-width:calc(3.5px / var(--z,1));opacity:0;animation:lnkf .4s calc(var(--d) + .9s) forwards;pointer-events:none}
+@keyframes lnk{to{stroke-dashoffset:0}}@keyframes lnkf{to{opacity:1}}
+.a-ctrl{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+.btn.sm{min-height:40px;min-width:40px;padding:4px 10px;font-size:15px;box-shadow:0 2px 6px rgb(0 0 0/.15)}
+.a-back{position:absolute;left:10px;bottom:10px}.a-back[hidden]{display:none}
+#atlasPanel{border-radius:16px;background:var(--card);border:1px solid var(--line);padding:18px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+#atlasPanel[style*="--p0"]{background:color-mix(in srgb,var(--p0) 9%,var(--card));border-color:color-mix(in srgb,var(--p0) 35%,var(--line))}
+.a-band{height:10px;border-radius:3px;margin:0 0 14px}
+.a-id .a-band:last-child{margin:14px 0 0}
+.a-head{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;margin-bottom:10px}
+.a-hero{width:96px;height:144px;object-fit:contain;filter:drop-shadow(0 4px 8px rgb(0 0 0/.25));animation:heroIn .6s ease-out}
+@keyframes heroIn{from{transform:translateY(8px) rotate(-3deg);opacity:0}}
+.a-head h3{font-size:26px;margin:0 0 4px;color:color-mix(in srgb,var(--p0) 70%,var(--ink))}
+.a-head .fa{font-size:.75em;color:var(--mute);margin-left:8px}
+.a-sw{display:flex;gap:6px;margin-top:6px}.a-sw i{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 2px rgb(255 255 255/.6),0 0 0 1px var(--line)}
+.a-facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:15px;margin:0 0 6px}.a-facts dt{color:var(--mute)}.a-facts dd{margin:0}
+.a-colh{margin-top:20px;font-size:19px}.a-colh small{font-family:"Alegreya Sans",sans-serif;color:var(--mute);font-size:14px;margin-left:6px}
+.a-coll{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:10px}
+.a-card{display:grid;gap:4px;justify-items:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 4px;cursor:pointer;font-size:13px;line-height:1.2;text-align:center;transition:transform .2s,box-shadow .2s}
+.a-card img{width:52px;height:78px;object-fit:contain}
+.a-card:hover{transform:translateY(-3px);box-shadow:0 6px 14px rgb(0 0 0/.15)}
+.a-card.cur{border-color:var(--p0,var(--mad));box-shadow:0 0 0 2px var(--p0,var(--mad))}
+#atlasPanel a.btn{text-decoration:none}
+.a-quick{display:flex;flex-wrap:wrap;gap:8px}
+.a-routes{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin-top:18px}
+.a-tog{grid-column:1/-1;display:flex;gap:8px;align-items:center;font-weight:500}
+.a-tog input{width:20px;height:20px;accent-color:var(--mad)}
+.a-rtl{display:flex;gap:10px;align-items:flex-start;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;font-size:15px}
+.a-rtl i{flex:none;width:24px;height:5px;border-radius:3px;margin-top:9px}
+.a-rtl small{color:var(--mute)}
+.a-routes .note{grid-column:1/-1;margin:0}
+@media(max-width:820px){.a-ctrl{flex-direction:row;top:auto;bottom:10px;right:10px}.a-ctrl .btn.sm{min-height:36px;min-width:36px;padding:2px 8px;font-size:14px}.atlas-grid{grid-template-columns:minmax(0,1fr)}#atlasPanel{position:static;max-height:none}#atlas svg{max-height:none}}
+@media (prefers-reduced-motion:reduce){.a-hs .ring,.a-route .rt-dash{animation:none}.a-link path{animation:none;stroke-dashoffset:0}.a-link circle,.a-link text{animation:none;opacity:1}.a-hero{animation:none}}
+
+/* ---- pattern library ---- */
+.pl-pick{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 12px;scroll-snap-type:x proximity}
+.pl-chip{flex:none;scroll-snap-align:start;display:grid;justify-items:center;gap:2px;width:98px;padding:10px 6px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s;font-size:14px;line-height:1.15}
+.pl-chip span svg{width:46px;height:46px}
+.pl-chip small{font-size:12px;color:var(--mute)}
+.pl-chip:hover{transform:translateY(-2px)}
+.pl-chip[aria-selected=true]{border-color:var(--mad);box-shadow:0 0 0 2px var(--mad);background:color-mix(in srgb,var(--mad) 7%,var(--card))}
+.pl-main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;margin-top:12px;align-items:start}
+.pl-stage{max-width:520px;margin-inline:auto;border-radius:16px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line),0 6px 20px rgb(0 0 0/.08);touch-action:none;cursor:grab;aspect-ratio:1}
+.pl-stage svg{width:100%;height:100%}
+.pl-guides line,.pl-guides circle{fill:none;stroke:var(--saf);stroke-width:.8;stroke-dasharray:3 3;opacity:.9}
+.pl-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.pl-tools .btn[aria-pressed=true]{background:var(--ind);border-color:var(--ind);color:#f5efe3}
+.pl-rot{display:flex;align-items:center;gap:8px;font-size:15px;flex:1 1 200px}
+.pl-rot input{flex:1;accent-color:var(--mad)}
+.pl-pal{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+.pl-sw{display:flex;padding:4px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);cursor:pointer}
+.pl-sw i{width:14px;height:14px;border-radius:50%;margin-left:-3px;box-shadow:0 0 0 1.5px var(--card)}.pl-sw i:first-child{margin-left:0}
+.pl-sw.on{border-color:var(--mad);box-shadow:0 0 0 2px var(--mad)}
+.pl-info{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.pl-info h3{font-size:26px}.pl-info h3 .fa{font-size:.75em;color:var(--mute);margin-left:8px}
+.pl-info h4{margin:14px 0 4px;font-size:16px;color:var(--mad)}
+.pl-conf{display:inline-block;font-size:14px;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--saf) 18%,var(--bg))}
+.pl-h{margin-top:32px}.pl-h small{font-family:"Alegreya Sans",sans-serif;font-size:15px;color:var(--mute);margin-left:6px}
+.pl-rugs{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px}
+.pl-rug{display:grid;justify-items:center;gap:4px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 6px;font-size:14px;line-height:1.2;color:var(--ink);text-decoration:none}
+.pl-rug img{width:64px;height:96px;object-fit:contain;transition:transform .25s}
+.pl-rug:hover img{transform:scale(1.08) rotate(-2deg)}
+.pl-rug small{color:var(--mute);font-size:12px}
+.pl-rug.in{border-color:var(--mad);box-shadow:0 0 0 2px var(--mad)}
+.pl-rug .btn.sm{min-height:34px;font-size:13px;padding:2px 10px}
+.pl-rugs.small{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+.pl-cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.pl-cf{margin:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.pl-cf canvas{width:100%;max-width:240px;aspect-ratio:1;border-radius:6px;image-rendering:pixelated;box-shadow:0 4px 12px rgb(0 0 0/.12)}
+.pl-cf figcaption{margin-top:8px;font-size:15px}.pl-cf small{color:var(--mute)}
+.pl-find{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.pl-draw,.pl-photo{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.pl-draw h4,.pl-photo h4{margin:0 0 4px;font-size:18px}
+#plCanvas{width:100%;max-width:280px;aspect-ratio:1;display:block;border-radius:12px;background:var(--field);border:1.5px dashed color-mix(in srgb,var(--ind) 40%,transparent);touch-action:none;cursor:crosshair;color:var(--mad)}
+.pl-up{position:relative;overflow:hidden}.pl-up input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.pl-res{margin-top:12px}
+.pl-hits{display:grid;gap:8px}
+.pl-hit{position:relative;display:grid;grid-template-columns:40px minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer;overflow:hidden}
+.pl-hit span{grid-row:1/3}.pl-hit span svg{width:40px;height:40px}
+.pl-hit small{color:var(--mute)}
+.pl-hit i{position:absolute;left:0;bottom:0;height:3px;background:var(--mad);border-radius:0 2px 2px 0}
+.pl-photoimg{max-width:100%;max-height:220px;border-radius:10px;display:block;margin-bottom:10px}
+.pl-swrow{display:flex;gap:6px}.pl-swrow i{width:32px;height:32px;border-radius:8px;box-shadow:inset 0 0 0 1px rgb(0 0 0/.1)}
+@media(max-width:820px){.pl-main{grid-template-columns:minmax(0,1fr)}}
+
+/* ---- design studio ---- */
+.st-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;align-items:start}
+.st-left{position:sticky;top:12px}
+.st-preview{position:relative;height:min(68vh,620px);border-radius:18px;background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--field) 70%,var(--bg)),var(--bg));box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.st-layer{position:absolute;inset:18px;opacity:0;transform:scale(.985);transition:opacity .25s,transform .25s}
+.st-layer.in{opacity:1;transform:none}
+.st-layer svg{width:100%;height:100%;filter:drop-shadow(0 10px 18px rgb(40 25 10/.28))}
+.st-name input{width:100%;margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);font-family:Marcellus,serif;font-size:20px}
+.st-actions{margin-top:10px}
+.st-ctrl details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 14px;margin-bottom:10px}
+.st-ctrl details[open]{padding-bottom:14px}
+.st-ctrl summary{cursor:pointer;font-family:Marcellus,serif;font-size:19px;padding:10px 0;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.st-ctrl summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .2s}
+.st-ctrl details[open] summary::after{transform:rotate(-135deg)}
+.st-ctrl summary::-webkit-details-marker{display:none}
+.st-seg{display:flex;flex-wrap:wrap;gap:6px}
+.st-seg button,.st-presets button,.st-role{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:7px 14px;min-height:40px;cursor:pointer;font-size:15px}
+.st-seg button[aria-pressed=true],.st-role[aria-pressed=true]{background:var(--ind);border-color:var(--ind);color:#f5efe3}
+.st-presets{display:flex;flex-wrap:wrap;gap:6px}
+.st-presets button{display:inline-flex;align-items:center;gap:0;padding:6px 12px 6px 8px}
+.st-presets i,.st-role i{width:14px;height:14px;border-radius:50%;margin-right:-3px;box-shadow:0 0 0 1.5px var(--bg)}
+.st-presets span{margin-left:10px}
+.st-roles{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.st-role{display:inline-flex;align-items:center;gap:8px}.st-role i{margin:0;width:18px;height:18px;box-shadow:inset 0 0 0 1px rgb(0 0 0/.2)}
+.st-dyes{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:6px}
+.st-dyes button,.st-custom{aspect-ratio:1;border-radius:9px;border:2px solid transparent;cursor:pointer;box-shadow:inset 0 0 0 1px rgb(0 0 0/.15)}
+.st-dyes button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg) inset}
+.st-custom{display:grid;place-items:center;position:relative;background:conic-gradient(#a3242b,#d9a521,#4f7a5a,#1f2d5c,#a3242b);color:#fff;font-weight:700;font-size:18px;text-shadow:0 1px 2px #000}
+.st-custom input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.st-thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px;max-height:300px;overflow:auto;padding:2px}
+.st-thumbs button{display:grid;justify-items:center;gap:2px;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:6px 2px;cursor:pointer;font-size:12px;line-height:1.1}
+.st-thumbs button[aria-pressed=true]{border-color:var(--mad);box-shadow:0 0 0 2px var(--mad)}
+.st-th{display:block;width:44px;height:66px}.st-th img{width:100%;height:100%;object-fit:contain}
+.st-sl{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:15px}.st-sl input{flex:1;accent-color:var(--mad)}
+.st-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px}.st-row>span{font-size:15px;color:var(--mute);min-width:64px}
+.st-mot{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px}
+.st-mot button{aspect-ratio:1;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:6px;cursor:pointer}
+.st-mot button svg{width:100%;height:100%}
+.st-mot button[aria-pressed=true]{border-color:var(--mad);box-shadow:0 0 0 2px var(--mad);background:color-mix(in srgb,var(--mad) 8%,var(--bg))}
+.st-checks{display:grid;gap:8px}.st-checks input{width:20px;height:20px;accent-color:var(--mad);vertical-align:-4px;margin-right:6px}
+.st-wall{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.st-wimg{max-width:100%;max-height:340px;border-radius:10px;display:block;margin:12px 0;box-shadow:0 6px 16px rgb(0 0 0/.2)}
+.st-saved{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.st-card{display:grid;justify-items:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;font-size:14px}
+.st-card img{width:80px;height:120px;object-fit:contain}.st-open{background:none;border:0;cursor:pointer;padding:0}
+.st-card small{color:var(--mute)}
+@media(max-width:860px){.st-grid{grid-template-columns:minmax(0,1fr)}.st-left{position:static}.st-preview{height:56vh}}
+@media (prefers-reduced-motion:reduce){.st-layer{transition:none}}
+
+/* ---- timeline ---- */
+#timeline{--tl1:#1f2d5c;--tl2:#a3242b}
+.tl-rail{position:relative;display:flex;gap:4px;overflow-x:auto;padding:6px 2px 14px;scrollbar-width:none}
+.tl-rail::before{content:"";position:absolute;left:12px;right:12px;top:19px;height:3px;background:var(--line);border-radius:2px}
+.tl-prog{position:absolute;left:12px;top:19px;height:3px;background:linear-gradient(90deg,var(--saf),var(--mad));border-radius:2px;transition:width .4s;max-width:calc(100% - 24px)}
+.tl-rail button{position:relative;z-index:1;flex:1 0 96px;display:grid;justify-items:center;gap:2px;background:none;border:0;cursor:pointer;padding:0 4px;color:var(--mute);font-size:13px;line-height:1.15;text-align:center}
+.tl-rail b{font-weight:600;color:var(--ink);font-size:14px}
+.tl-dot{width:16px;height:16px;border-radius:50%;background:var(--bg);border:3px solid var(--line);margin-bottom:6px;transition:transform .3s,background .3s,border-color .3s}
+.tl-rail button.past .tl-dot{border-color:var(--saf);background:var(--saf)}
+.tl-rail button[aria-selected=true] .tl-dot{border-color:var(--mad);background:var(--mad);transform:scale(1.35);box-shadow:0 0 0 5px color-mix(in srgb,var(--mad) 20%,transparent)}
+.tl-rail button[aria-selected=true] b{color:var(--mad)}
+.tl-stage{position:relative;border-radius:20px;overflow:hidden;background:radial-gradient(120% 90% at 20% 30%,color-mix(in srgb,var(--tl1) 22%,var(--bg)),color-mix(in srgb,var(--tl2) 16%,var(--bg)));transition:background .6s;box-shadow:inset 0 0 0 1px var(--line)}
+.tl-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;outline:none;cursor:grab}
+.tl-track.drag{scroll-snap-type:none;cursor:grabbing;user-select:none}
+.tl-track::-webkit-scrollbar{display:none}
+.tl-card{flex:0 0 100%;scroll-snap-align:start;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:28px;align-items:center;padding:28px clamp(48px,6vw,72px)}
+.tl-pic{display:grid;place-items:center;transform:translateX(calc(var(--d,0) * -60px)) rotate(calc(var(--d,0) * -6deg)) scale(calc(1 - var(--d,0) * var(--d,0) * .12));opacity:calc(1 - var(--d,0) * var(--d,0) * .6)}
+.tl-pic img{max-height:440px;width:100%;object-fit:contain;filter:drop-shadow(0 14px 22px rgb(30 18 6/.35))}
+.tl-txt{transform:translateX(calc(var(--d,0) * 40px));opacity:calc(1 - var(--d,0) * var(--d,0) * .8)}
+.tl-when{font-weight:700;color:var(--mad);letter-spacing:.04em;margin:0 0 4px}
+.tl-txt h3{font-size:clamp(24px,3vw,32px)}.tl-txt h3 .fa{font-size:.7em;color:var(--mute);margin-left:8px}
+.tl-txt dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;font-size:15px;margin:12px 0}.tl-txt dt{color:var(--mute)}.tl-txt dd{margin:0}
+.tl-nav{position:absolute;top:50%;translate:0 -50%;z-index:2;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);font-size:26px;line-height:1;cursor:pointer;box-shadow:0 3px 10px rgb(0 0 0/.15)}
+.tl-nav.prev{left:8px}.tl-nav.next{right:8px}.tl-nav:disabled{opacity:.3;cursor:default}
+.tl-evo{display:flex;align-items:center;gap:6px;overflow-x:auto;padding:14px 2px}
+.tl-evo button{flex:none;display:grid;justify-items:center;gap:2px;background:none;border:2px solid transparent;border-radius:10px;padding:4px;cursor:pointer;font-size:11px;color:var(--mute);transition:transform .2s}
+.tl-evo img{width:44px;height:62px;object-fit:contain}
+.tl-evo button.on{border-color:var(--mad);transform:translateY(-3px)}
+.tl-arrow{color:var(--mute);font-style:normal}
+.tl-cmpsel{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.tl-cmpsel select{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--card);max-width:100%}
+.tl-cmp{position:relative;max-width:460px;margin:0 auto;aspect-ratio:2/3;border-radius:16px;overflow:hidden;background:radial-gradient(var(--field),var(--bg));box-shadow:inset 0 0 0 1px var(--line);touch-action:none;cursor:ew-resize;user-select:none}
+.tl-cl{position:absolute;inset:0;display:grid;place-items:center;padding:16px}
+.tl-cl img{position:absolute;inset:16px;width:calc(100% - 32px);height:calc(100% - 32px);object-fit:contain;pointer-events:none}
+.tl-b{background:radial-gradient(color-mix(in srgb,var(--saf) 10%,var(--field)),var(--bg))}
+.tl-handle{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:#fff;box-shadow:0 0 0 1px rgb(0 0 0/.2),0 0 12px rgb(0 0 0/.3)}
+.tl-handle span{position:absolute;top:50%;left:50%;translate:-50% -50%;width:44px;height:44px;border-radius:50%;background:var(--mad);color:#fff;display:grid;place-items:center;font-weight:700;letter-spacing:-.05em;box-shadow:0 3px 10px rgb(0 0 0/.3)}
+.tl-handle:focus-visible span{outline:3px solid var(--saf);outline-offset:2px}
+.tl-lab{position:absolute;top:10px;padding:4px 10px;border-radius:999px;background:rgb(0 0 0/.6);color:#fff;font-size:13px;pointer-events:none}
+.tl-lab.a{left:10px}.tl-lab.b{right:10px}
+.tl-diff{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.tl-dcol,.tl-dmid{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:15px}
+.tl-dcol h4,.tl-dmid h4{margin:0 0 2px;font-size:17px}
+.tl-dcol dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;margin:8px 0 0}.tl-dcol dt{color:var(--mute)}.tl-dcol dd{margin:0}
+.tl-dmid ul{margin:6px 0 0;padding-left:1.1em}
+.tl-sw{display:flex;gap:4px;margin-top:6px}.tl-sw i{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1px rgb(0 0 0/.15)}
+@media(max-width:820px){.tl-card{grid-template-columns:minmax(0,1fr);padding:20px 20px 24px;gap:12px}.tl-pic img{max-height:300px}.tl-nav{top:150px}.tl-diff{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){.tl-pic,.tl-txt{transform:none;opacity:1}.tl-prog,.tl-dot{transition:none}}
+
+/* ---- how it's made ---- */
+#howmade{--hm-warp:light-dark(#c4b48f,#e9e1cf);--hm-bg:light-dark(#f6efe0,#1a2238);--hm-floor:light-dark(#e3d6bb,#2a3150)}
+.hm-steps{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:none}
+.hm-steps button{flex:1 0 104px;display:grid;justify-items:center;gap:2px;padding:10px 6px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-size:14px;line-height:1.15;text-align:center}
+.hm-steps span{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--field);font-weight:700;font-size:13px}
+.hm-steps small{font-size:12px;color:var(--mute)}
+.hm-steps button.done span{background:var(--saf);color:#2a2419}
+.hm-steps button[aria-selected=true]{border-color:var(--mad);box-shadow:0 0 0 2px var(--mad)}.hm-steps button[aria-selected=true] span{background:var(--mad);color:#fff}
+.hm-main{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:8px}
+.hm-stage{width:100%;aspect-ratio:320/220;border-radius:16px;box-shadow:inset 0 0 0 1px var(--line),0 8px 22px rgb(0 0 0/.1);display:block}
+.hm-lab{font:600 12px "Alegreya Sans",sans-serif;fill:var(--ink);letter-spacing:.04em}.hm-lab{paint-order:stroke;stroke:var(--hm-bg);stroke-width:3.5px;stroke-linejoin:round}
+.hm-small{font:11px "Alegreya Sans",sans-serif;fill:var(--mute)}
+.hm-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.hm-ctl .btn[aria-pressed=true]{background:var(--ind);border-color:var(--ind);color:#f5efe3}
+#hmExtra{display:flex;flex-wrap:wrap;gap:6px}
+.hm-dye{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px 6px 10px;min-height:38px;cursor:pointer;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.hm-dye[style]::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--c)}
+.hm-dye[aria-pressed=true]{border-color:var(--mad);box-shadow:0 0 0 2px var(--mad)}
+.hm-info{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.hm-num{font-weight:700;color:var(--mad);margin:0 0 4px;font-size:14px;letter-spacing:.04em}
+.hm-info h3{font-size:26px}.hm-info h3 .fa{font-size:.75em;color:var(--mute);margin-left:8px}
+.hm-info h4{margin:12px 0 4px;color:var(--mad);font-size:16px}.hm-info ul{margin:0;padding-left:1.1em}
+.hm-calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.hm-calc label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.hm-calc input,.hm-calc select{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);min-height:42px;color:var(--ink)}
+.hm-out{font-size:16px;line-height:1.5;grid-column:1/-1;padding-top:6px;border-top:1px solid var(--line)}.hm-out b{font-family:Marcellus,serif;font-size:22px;color:var(--mad)}
+@media(max-width:820px){.hm-main{grid-template-columns:minmax(0,1fr)}}
+
+/* ---- sound dock ---- */
+.snd{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:50}
+.snd-btn{width:54px;height:54px;border-radius:50%;border:2px solid #d9a521;background:#1f2d5c;color:#f5efe3;cursor:pointer;display:grid;place-items:center;box-shadow:0 6px 18px rgb(0 0 0/.3)}
+.snd-btn:focus-visible{outline:3px solid var(--saf);outline-offset:3px}
+.snd-eq{display:flex;gap:3px;align-items:flex-end;height:20px}
+.snd-eq i{width:4px;height:6px;border-radius:2px;background:#f5efe3;opacity:.55}
+.snd-btn.on .snd-eq i{opacity:1;background:#d9a521;height:9px}.snd-btn.on .snd-eq i:nth-child(2),.snd-btn.on .snd-eq i:nth-child(3){height:14px}.snd-btn.play .snd-eq i{animation:eq .45s ease-in-out 2}
+.snd-btn.play .snd-eq i:nth-child(2){animation-delay:.1s}.snd-btn.play .snd-eq i:nth-child(3){animation-delay:.2s}.snd-btn.play .snd-eq i:nth-child(4){animation-delay:.05s}
+@keyframes eq{0%,100%{height:5px}50%{height:19px}}
+.snd-eq{position:relative}.snd-btn:not(.on) .snd-eq::after{content:"";position:absolute;left:50%;top:50%;width:30px;height:2.5px;background:#f5efe3;transform:translate(-50%,-50%) rotate(-40deg)}
+.snd-btn{position:relative}
+.snd-panel{position:absolute;right:0;bottom:66px;width:min(300px,calc(100vw - 28px));background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:0 16px 40px rgb(0 0 0/.25)}
+.snd-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.snd-head b{font-family:Marcellus,serif;font-size:19px;font-weight:400}
+.snd-now{font-size:14px;margin:10px 0}.snd-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2f7d4a;margin-right:4px;animation:hsPulse 1.6s infinite}
+.snd-vol{display:flex;align-items:center;gap:10px;font-size:14px}.snd-vol input{flex:1;accent-color:var(--mad)}
+.snd-tog{display:grid;gap:6px;margin:10px 0 4px;font-size:15px}.snd-tog input{width:18px;height:18px;accent-color:var(--mad);vertical-align:-3px;margin-right:6px}
+.snd-panel .note{font-size:12.5px;margin:6px 0 0}
+@media (prefers-reduced-motion:reduce){.snd-btn.on .snd-eq i{animation:none;height:14px}}
+#v-identify [hidden]{display:none!important}
+.gopts{display:grid;gap:8px;margin:12px 0}.gopts.pics{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.gopt{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 12px;font:inherit;cursor:pointer;min-height:44px}
+.gopts:not(.pics) .gopt{flex-direction:row;align-items:center}
+.gopt[aria-pressed=true]{border-color:var(--ind);box-shadow:0 0 0 2px var(--ind) inset}.gopt.unsure{opacity:.85}
+.gpic{display:flex;align-items:center;justify-content:center;width:100%;height:110px;overflow:hidden;border-radius:8px;background:rgb(0 0 0/.04)}.gpic svg{max-width:100%;max-height:110px;height:auto}
+.gopts.multi .gpic{height:70px}.gopts.multi .gpic svg{max-height:64px;width:64px}
+.gsw{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);flex:none}
+.gkp{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}.gkp input{width:80px}
+/* English / Farsi switch */
+.langbtn{min-height:44px;padding:6px 14px;margin-inline-end:8px;border:1px solid rgb(42 36 25/.35);border-radius:10px;background:rgb(255 255 255/.25);color:#2a2419;font:600 15px 'Vazirmatn','Alegreya Sans',sans-serif;cursor:pointer}
+.langbtn[lang=en]{font-family:'Alegreya Sans',sans-serif}
+.langbtn:focus-visible{outline:3px solid var(--saf);outline-offset:2px}
+html.fa body,html.fa input,html.fa textarea,html.fa select,html.fa button{font-family:'Vazirmatn','Alegreya Sans',sans-serif}
+html.fa h1,html.fa h2,html.fa h3,html.fa h4{font-family:'Vazirmatn',serif;letter-spacing:0}
+html.fa body{line-height:1.75}
+html.fa svg text{font-family:'Vazirmatn',sans-serif}
+body .fa:not(.big){display:none!important}
+.svgimg{display:block;width:100%;height:auto}
+.ic .svgimg{width:52px}
+.layg .svgimg{max-width:110px;margin:0 auto}
+html.fa #tlTrack,html.fa .tl-cmp,html.fa input[type=range]{direction:ltr}
+html.fa #tlTrack>*{direction:rtl}
+html.fa .ltr,html.fa code{direction:ltr;unicode-bidi:isolate}
+</style>
+</head>
+<body>
+<header>
+ <div class="band wrap">
+  <div class="top"><a class="logo" href="#identify" aria-label="Farsh home"><span id="logoSlot"><img src="logo.jpg" alt="" width="160" height="160"></span><h1 class="vh">Farsh</h1></a>
+   <div id="theme" class="seg" role="group" aria-label="Theme"><button data-m="auto" title="Follow device"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg>Auto</button><button data-m="day" title="Day"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="currentColor"/><g stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 .8v2M8 13.2v2M.8 8h2M13.2 8h2M2.9 2.9l1.4 1.4M11.7 11.7l1.4 1.4M2.9 13.1l1.4-1.4M11.7 4.3l1.4-1.4"/></g></svg>Day</button><button data-m="night" title="Night"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 1.2A6.8 6.8 0 1 0 14.8 10 5.4 5.4 0 0 1 10.5 1.2z" fill="currentColor"/></svg>Night</button></div></div>
+  <nav id="nav" aria-label="Sections">
+   <a href="#identify">Identify</a><a href="#map">Rug map</a><a href="#patterns">Pattern library</a><a href="#studio">Design studio</a><a href="#timeline">Timeline</a><a href="#howmade">How it’s made</a><a href="#regions">Regions</a><a href="#compare">Compare</a><a href="#play">Play</a><a href="#anatomy">Parts &amp; knots</a><a href="#motifs">Designs &amp; motifs</a><a href="#structure">Reading the back</a><a href="#dyes">Dyes &amp; history</a>
+  </nav>
+ </div>
+</header>
+<div class="fringe" id="fringeTop" aria-hidden="true"></div>
+<div class="band wrap searchrow"><div class="searchbox"><input id="search" type="search" placeholder="Search 117 places, tribes, motifs…" aria-label="Search places" autocomplete="off"><div id="sresults" hidden></div></div></div>
+<main>
+<section id="v-identify" class="band"><div class="wrap idgrid">
+ <div>
+  <h2>Lay out your photos</h2>
+  <p class="note">Start with the whole front. The back, a motif close-up, the border and the ends make the answer much stronger. A coin or ruler beside the back lets the app estimate knot density.</p>
+  <details class="tips"><summary>How to get the most accurate result</summary><ul>
+   <li>Use daylight without flash. Lay the rug flat and shoot straight down so the whole front fills the frame.</li>
+   <li>The back matters most: fold a corner over and photograph it close, sharp and straight on, with a ruler or coin lying flat on it.</li>
+   <li>Count the knots in one inch across and one inch down on the back and type them in. This is the single best clue to the place and quality.</li>
+   <li>Photograph the fringe where it leaves the rug, and a side edge, so the foundation and binding show.</li>
+   <li>If you can tell the knot type or count the wefts, choose them below. Your answers count as certain.</li></ul></details>
+  <div class="rug"><div class="fieldin"><div class="slots" id="slots"></div>
+   <div class="extra">
+    <label>Size (approx.)<input id="f-size" placeholder="e.g. 200 × 300 cm"></label>
+    <label>Knots per inch, if counted<input id="f-kpsi" inputmode="numeric" placeholder="e.g. 12 × 14"></label>
+    <label>Pile material<select id="f-mat"><option value="">Not sure</option><option>Wool</option><option>Silk</option><option>Wool with silk highlights</option><option>Viscose / art silk</option></select></label>
+    <label>Knot, if you checked<select id="o-kn"><option value="">Not sure</option><option value="s">Symmetric (Turkish)</option><option value="a">Asymmetric (Persian)</option><option value="j">Jufti (over 4 warps)</option></select></label>
+    <label>Wefts between knot rows<select id="o-wf"><option value="">Not sure</option><option value="1">One (dashes on the back)</option><option value="2">Two</option><option value="3">Three, thick middle</option></select></label>
+    <label>Fringe (foundation)<select id="o-fd"><option value="">Not sure</option><option value="cotton">Cotton</option><option value="wool">Wool</option><option value="silk">Silk</option></select></label>
+    <label>Weft colour<select id="o-wc"><option value="">Not sure</option><option value="blue">Blue</option><option value="red">Red or orange</option><option value="brown">Dark brown</option><option value="natural">Undyed</option></select></label>
+    <label style="grid-column:1/-1">Anything you know (where bought, age, label)<textarea id="f-notes" rows="2"></textarea></label>
+   </div>
+   <div class="go"><button class="btn pri" id="analyse" disabled>Identify this rug</button><button class="btn" id="reset">Start over</button><span class="note" id="status">Add a photo of the whole front to begin.</span></div>
+  </div></div>
+ </div>
+ <div>
+  <div id="result"><h2>What it will tell you</h2><p>First whether the rug looks hand-knotted, then up to three likely weaving places (city, village group or tribe) with a confidence for each, the traits that match and conflict, and a likely period. When the photos are not enough, it asks for the exact close-up it needs and the slot lights up on the left.</p><p class="note">Results are reasoned estimates from photos, ranked like an expert’s shortlist. Structure on the back outweighs design, because designs are copied across Iran and abroad.</p></div>
+  <div id="histbox" hidden><h3 style="margin-top:24px">Recent identifications</h3><div class="hist" id="hist"></div></div>
+ </div>
+</div></section>
+
+<section id="v-map" class="band"><div class="wrap">
+ <h2>Rug map of Iran</h2>
+ <p class="note">Every region is filled with the rug it is known for. Zoom in, tap a region or a glowing dot, and watch the map turn into its rug.</p>
+ <div class="atlas-grid"><div class="atlas-wrap"><div id="atlas"></div></div><aside id="atlasPanel" aria-live="polite"></aside></div>
+ <div id="atlasRoutes" class="a-routes"></div>
+</div></section>
+<section id="v-patterns" class="band"><div class="wrap">
+ <h2>Pattern library</h2>
+ <p class="note">Pick a motif to turn it, zoom in, repeat it as a field, see which rugs use it and how each place knots it. You can also find a motif by drawing it or from a photo.</p>
+ <div id="plib"></div>
+</div></section>
+<section id="v-studio" class="band"><div class="wrap">
+ <h2>Design studio</h2>
+ <p class="note">Assemble your own Persian rug. Pick a shape, colours from natural dyes, a medallion, a border, a field pattern and motifs, and watch it come together. Save it, share it or make it your wallpaper.</p>
+ <div id="studio"></div>
+</div></section>
+<section id="v-timeline" class="band"><div class="wrap">
+ <h2>Timeline of Persian rugs</h2>
+ <p class="note">Swipe through 2,500 years of weaving, from the Pazyryk carpet to today, and watch the style change. Each drawing is in the style of its period, not a copy of a real rug.</p>
+ <div id="timeline"></div>
+</div></section>
+<section id="v-howmade" class="band"><div class="wrap">
+ <h2>How a Persian rug is made</h2>
+ <p class="note">Nine steps from the sheep to the finished rug. Each scene plays on a loop; tap a step to jump to it, or play them all in order.</p>
+ <div id="howmade"></div>
+</div></section>
+<section id="v-regions" class="band"><div class="wrap">
+ <h2>Weaving cities, villages and tribes</h2>
+ <p id="rcount">Production type is usually visible before the town: city workshop rugs are fine and curvilinear, village rugs medium and often geometric, tribal rugs all wool, coarse and irregular.</p>
+ <div style="display:flex;gap:8px;align-items:center"><div class="chips scrollx" id="tfilter" style="flex:1"></div><button class="btn" id="surprise" title="Open a random place">Surprise me</button></div>
+ <div class="mapgrid">
+  <div><div class="fig" id="map" aria-label="Map of Iran with weaving centres"></div><p class="note" style="margin-top:6px">Tap a dot. Map positions are schematic. Red: tribal · gold: village · indigo: city workshop.</p></div>
+  <div id="rdetail" class="detail"></div>
+ </div>
+ <div id="rlist"></div>
+ <h3 style="margin-top:28px">By province</h3>
+ <p class="note">All 31 provinces of Iran, with the places in this guide. Where none is listed, no documented knotted-rug centre was found.</p>
+ <div class="scroll"><table class="stack" id="t-prov"></table></div>
+ <p class="note" style="margin-top:16px">"Shiraz" is a market name for rugs sold in Shiraz, mostly Qashqai, Khamseh and other Fars tribes. "Sultanabad" is the old name for Arak, "Bokhara" a trade name for Turkmen rugs. The design pictures are drawn illustrations of a typical piece, not photographs.</p>
+</div></section>
+
+<section id="v-compare" class="band"><div class="wrap">
+ <h2>Compare two places</h2>
+ <p>Pick two places to see their typical design, magnified back and traits side by side, with the checks that tell them apart.</p>
+ <div class="go" style="margin:0 0 16px"><select id="cmpA" aria-label="First place"></select><button class="btn" id="cmpSwap" title="Swap">⇄</button><select id="cmpB" aria-label="Second place"></select><button class="btn" id="cmpRand">Random pair</button></div>
+ <div id="cmpOut"></div>
+</div></section>
+
+<section id="v-play" class="band"><div class="wrap">
+ <h2>Guess the place</h2>
+ <p>Train your eye. Pick a mode, then choose the right answer from four.</p>
+ <div class="chips" id="qmodes"><button class="chip" data-q="design" aria-pressed="true">From the design</button><button class="chip" data-q="back" aria-pressed="false">From the back</button><button class="chip" data-q="persian" aria-pressed="false">Persian names</button></div>
+ <div class="qscore" id="qscore"></div>
+ <div class="qcard" id="qbox"></div>
+</div></section>
+
+<section id="v-anatomy" class="band"><div class="wrap">
+ <h2>Parts of a Persian rug</h2>
+ <p>Dealers and weavers in Iran use these names. Tap a number on the rug or a name in the list to highlight it.</p>
+ <div class="anat"><div class="pic" id="anat-pic"></div><ul class="legend" id="anat-legend"></ul></div>
+ <h2 style="margin-top:40px">Knots</h2>
+ <p>Every knot is tied around warps and locked by wefts. The knot type is the strongest single clue to a rug’s origin; look at the back to read it.</p>
+ <div class="knots" id="knots"></div>
+ <h3 style="margin-top:28px">Weaving terms</h3>
+ <div class="scroll"><table class="stack" id="t-terms"></table></div>
+</div></section>
+
+<section id="v-motifs" class="band"><div class="wrap">
+ <h2>Designs and motifs</h2>
+ <p>Read the layout first, then the drawing style (curvilinear means a workshop cartoon; angular means village or tribal weaving from memory), then the motifs. Design narrows the search but rarely proves origin.</p>
+ <h3>Layouts</h3><div class="layg" id="layouts"></div>
+ <h3 style="margin-top:28px">Field motifs</h3><div class="scroll"><table class="stack" id="t-motifs"></table></div>
+ <h3 style="margin-top:24px">Borders</h3>
+ <p>A border (hashieh) is a main band between two or more narrow guard stripes. Common main borders are the turtle palmette (Ferahan, Sarouk, Senneh), the reciprocal trefoil, the running-dog or wave meander of tribal rugs, the cartouche border with inscriptions (Kerman, Kashan, Tabriz) and the vine-and-rosette meander used everywhere. A signed cartouche (katibeh) often names the workshop or master weaver.</p>
+ <h3 style="margin-top:24px">Traditional meanings</h3>
+ <p class="note">These are traditional interpretations, not documented intent, and the app never uses them to identify a rug.</p>
+ <div class="scroll"><table class="stack" id="t-sym"></table></div>
+</div></section>
+
+<section id="v-structure" class="band"><div class="wrap">
+ <h2>Reading the back</h2>
+ <p>Structure is the strongest origin clue, because a weaving group’s way of building a rug changes far more slowly than its designs.</p>
+ <div class="cols">
+  <div><h3>Score by structure</h3><p class="note">Pick what you can see on the back. Places are scored with structure weighted above look; this works without photos.</p><div id="scoreform"></div></div>
+  <div class="score" id="scoreout"></div>
+ </div>
+ <h3 style="margin-top:28px">Is it hand-knotted?</h3>
+ <div class="scroll"><table class="stack" id="t-hand"></table></div>
+ <p style="margin-top:12px"><b>Hand-knotted but not Iranian.</b> Indo-Persian rugs often have the asymmetric knot, a thick cotton foundation, very regular drawing and softer wool. Pakistani copies often use jufti knotting. Chinese Persian-design rugs are usually very regular with chemical washing.</p>
+ <h3 style="margin-top:24px">The seven structural traits</h3>
+ <div class="cols" id="traits"></div>
+</div></section>
+
+<section id="v-dyes" class="band"><div class="wrap">
+ <h2>Dyes and history</h2>
+ <p>Dyes are the main dating tool: a dye that did not exist before a year sets the earliest possible date. Aniline dyes reached Persia in the 1860s to 1880s and fade to odd tones; chrome dyes spread from the 1920s and dominate today; a natural-dye revival began in Fars in the 1990s.</p>
+ <div class="scroll"><table class="stack" id="t-dyes"></table></div>
+ <h3 style="margin-top:24px">Periods</h3>
+ <div class="scroll"><table class="stack" id="t-hist"></table></div>
+ <p class="note" style="margin-top:10px">Trade terms: antique usually means 100+ years old, semi-antique 50 to 100, new under 50. Islamic dates convert as AD ≈ AH × 0.97 + 622.</p>
+ <h3 style="margin-top:24px">Further reading</h3>
+ <p>Eiland and Eiland, <i>Oriental Carpets: A Complete Guide</i> (structure); A. Cecil Edwards, <i>The Persian Carpet</i> (regions); James Opie, <i>Tribal Rugs</i> (tribal design); P. R. J. Ford, <i>The Oriental Carpet</i> (motifs). Online: <a href="https://iranicaonline.org/articles/carpets-iii">Encyclopaedia Iranica on weaving technique</a>, <a href="https://www.iranicaonline.org/articles/carpets-xiv">Iranica on tribal weaving</a>, <a href="https://www.vam.ac.uk/page/a/ardabil-carpet">the V&amp;A Ardabil carpet</a>.</p>
+</div></section>
+</main>
+<footer><div class="foot-band" aria-hidden="true"></div><div class="fringe end" id="fringeEnd" aria-hidden="true"></div></footer>
+
+<script src="data.js"></script>
+<script>try{if(localStorage.getItem('farsh.lang.v1')==='fa')document.write('<script src="fa.js"><\/script>')}catch(e){}</script>
+<script src="i18n.js"></script>
+<script src="draw.js"></script>
+<script>
+{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const D=window.FarshDraw,AREAS=window.FARSH_AREAS;
+// resolve inheritance
+const raw=window.FARSH_REGIONS,rawById=Object.fromEntries(raw.map(r=>[r.id,r]));
+const R=raw.map(r=>r.inh?Object.assign({},rawById[r.inh],{m:0,aka:undefined},r):r);
+const TYPES={city:'City workshop',village:'Village',tribal:'Tribal'};
+const byId=Object.fromEntries(R.map(r=>[r.id,r]));
+byId['non-iranian']={id:'non-iranian',n:'Not Iranian (Persian design)',t:'other'};
+
+const LAYOUTS=[['Medallion and corners','لچک‌ترنج','lachak-toranj','med','Tabriz, Kashan, Kerman, Isfahan, Nain; angular in Heriz'],['Allover repeat','افشان','afshan','herati','Ferahan, Sultanabad, Senneh, Bijar, Mashhad'],['Compartment','خشتی','kheshti','garden','Bakhtiari, Safavid vase carpets'],['Lattice','لوزی‌دار','lozi-dar','lattice','Kurdish (Jaf), Joshaghan, Quchan'],['Prayer','محرابی','mehrabi','prayer','Baluch, Qom, Kashan, Tabriz'],['Vase','گلدانی','goldani','vase','Kerman, Isfahan, Kashan'],['Tree of life','درخت زندگی','derakht-e zendegi','tree','Baluch, Kashan, Qom, Kerman'],['Hunting','شکارگاهی','shekargahi','hunt','Tabriz, Kashan, Kerman, Qom'],['Multiple medallion','چند ترنجی','chand toranji','multi','Qashqai, Afshar, Lori, Khamseh, Karaja'],['Rows of guls','گل ترکمن','gol-e torkaman','gul','Turkmen'],['Open field','ساده (گبه)','sadeh','open','Gabbeh, modern Qashqai and Luri'],['Mina khani lattice','میناخانی','mina khani','mina','Varamin, Bijar, Kurdish']];
+const MOTIFS=[['herati','Herati (fish)','هراتی (ماهی)','herati, mahi','A rosette inside a diamond, with four curling leaves ("fish") around it','All over Iran; Ferahan, Bijar, Tabriz, Senneh, Moud'],['boteh','Boteh (paisley)','بته‌جقه','boteh-jeqqeh','Curved teardrop with a bent tip','Senneh, Serabend, Afshar, Qashqai, Kerman, Dorokhsh'],['mina','Mina khani','میناخانی','mina khani','Lattice of daisy-like flowers joined by stems','Varamin, Bijar, Kurdish rugs'],['shahabbasi','Shah Abbasi palmette','شاه‌عباسی','shah abbasi','Large palmettes and blossoms on scrolling vines','Isfahan, Kashan, Nain, Qom, Tabriz, Kerman'],['harshang','Harshang (crab)','خرچنگی','kharchangi','Angular palmette with crab-like arms','Bijar, Kurdish weaving'],['henna','Gol-e henna','گل حنایی','gol-e hanaei','Small henna-flower sprays in rows','Hamadan region, Kurdish, Ferahan'],['eslimi','Eslimi (arabesque)','اسلیمی','eslimi','Interlaced spiralling vines and split leaves','Nain, Isfahan, Qom, Tabriz'],['cloud','Cloud band','ابر چینی','abr-e chini','A ribbon-like Chinese cloud form','Safavid court rugs, Kerman, Kashan'],['garus','Garus','گروس','garrus','Bold arabesques forming an allover lattice','Bijar, Senneh'],['murgh','Murgh (hen) and animals','مرغی','morghi','Stylised birds, dogs, goats scattered in the field','Khamseh, Qashqai, Afshar, Lori'],['gul','Gul','گل ترکمن','gol','Octagonal tribal emblem repeated in rows','Turkmen (each tribe its own gul)'],['hooked','Hooked lozenge','لوزی قلاب‌دار','lozi-ye qollab-dar','Diamonds with hooked edges, eight-point stars','Qashqai, Kurdish, Lori, Hamadan, Heriz']];
+const SYM=[['Garden layout','باغ','Paradise (Old Persian pairidaeza, walled garden)','High'],['Medallion','ترنج','The sun, a pool or a heavenly dome','Medium'],['Tree of life','درخت زندگی','Link between earth and heaven','Medium'],['Cypress','سرو','Eternal life, mourning, resilience','Medium'],['Boteh','بته‌جقه','Flame, cypress bending in wind, seed; fertility','Low to medium'],['Pomegranate','انار','Fertility and abundance','Medium'],['Prayer niche','محراب','Direction of prayer, gate to paradise','High for function'],['Birds','پرنده','Peacock: royalty; small birds: the soul, good news','Low to medium'],['Hooked lozenge, star','لوزی، ستاره','Protection against the evil eye','Low'],['Deliberate mistake','—','"Only God is perfect"','Low: popular story']];
+const HAND=[['Back','Every knot visible; design clear but slightly blurred, small irregularities','Glued cloth backing; no knots','Crisp, grid-perfect back; often latex or sizing'],['Fringe','The warp threads themselves, running through the rug','Sewn or glued on','Usually sewn or glued on'],['Sides','Wrapped by hand, slightly wavy','Machine-bound','Machine-serged, perfectly straight'],['Pile','Fold back a row: tufts spring from knots around warps','Loops pushed through canvas; pull out easily','Uniform tufts, woven or glued in'],['Colour','Abrash (colour banding) possible','Uniform','Uniform; sometimes printed']];
+const TRAITS=[['Knot type','Symmetric (Turkish): two equal bumps per knot on the back; northwest towns, Kurdish and Lur groups. Asymmetric (Persian): unequal bumps; central and eastern cities, Qashqai, Baluch. Jufti: tied over four warps; Khorasan and cheaper modern rugs.'],['Knot density','Under 80 KPSI coarse; 80 to 200 medium; 200 to 400 fine; over 400 very fine. Count knots in one inch across × rows in one inch down. 1 KPSI = 15.5 per dm². In Iran, raj counts knots across 7 cm.'],['Warp and weft','Wool on wool: tribal. Cotton: city and most village rugs after 1900. Silk: top Qom, Isfahan, Tabriz, Kashan. Blue wefts: Kerman, some Kashan and Sarouk. Red wefts: Qashqai, Afshar.'],['Weft count','Single weft (dashes between rows): Hamadan villages, Senneh, Karaja, Zanjan, Jozan. Double: most rugs. Triple with a thick middle weft: Kerman and Bijar.'],['Warp depression','Deep depression shows one bump per knot and gives a stiff rug (Kerman, Isfahan, Bijar). Level warps give a floppy rug (most tribal).'],['Selvedge','Wool over 2 to 4 cords: village and tribal; barber-pole stripes in Qashqai and Luri; goat hair in Baluch. Tight single cord: city workshops.'],['Ends','City: plain fringe, little kilim. Tribal: wide striped or brocaded kilim. A white cotton fringe on a tribal-looking rug points to a village or workshop source.']];
+const DYES=[['Red','Madder root (runas); cochineal and lac','Madder: brick to rose. Cochineal: the crimson and purple-red of Kerman and Mashhad'],['Blue','Indigo (nil)','Pale sky to near-black navy; very stable'],['Yellow','Weld, Persian berries, isparak, pomegranate rind','Weakest natural dye; fades most'],['Green','Indigo over-dyed with yellow','When the yellow fades, old greens turn blue'],['Brown, black','Oak galls, walnut husk, iron mordant','Iron corrodes, leaving etched low-pile areas in old rugs'],['Orange','Madder with yellow, or henna','Strong in Afshar and some Qashqai rugs'],['Ivory, camel, grey','Undyed sheep, camel or goat wool','Common in Gabbeh, Baluch, Hamadan, Sarab']];
+const HIST=[['Pazyryk carpet','About 5th century BC','Oldest known knotted-pile carpet, found frozen in an Altai tomb; symmetric knots'],['Sasanian','224 to 651','The "Spring of Khosrow" garden carpet at Ctesiphon; none survive'],['Seljuk to Timurid','11th to 15th c.','Carpets in miniature paintings; geometric, then floral'],['Safavid','1501 to 1736','Golden age: court workshops in Tabriz, Kashan, Isfahan, Kerman; the Ardabil carpets (1539 to 1540)'],['Afghan invasion to Zand','1722 to 1794','Court patronage collapses; villages and tribes continue'],['Qajar','1789 to 1925','Export revival from about 1875; Ziegler in Sultanabad; aniline dyes arrive. Most antiques on the market'],['Pahlavi','1925 to 1979','Iran Carpet Company (1935); Qom and Nain rise; chrome dyes spread'],['Islamic Republic','1979 to today','Sanctions and competition; UNESCO listing (2010); Gabbeh and natural-dye revival']];
+const ANAT=[[1,'Fringe (tassels)','ریشه','rishe','The ends of the warp threads, knotted so the weave cannot unravel. Sewn-on fringe means it is not hand-knotted.'],[2,'Kilim end','گلیم‌باف','gelim-baf','A flat-woven band at each end that locks the last rows of knots. Wide and striped on tribal rugs.'],[3,'Selvedge (side cord)','شیرازه','shirazeh','The sides, wrapped by hand in wool, cotton or goat hair around two to four warps.'],[4,'Main border','حاشیه بزرگ','hashie-ye bozorg','The widest frame band, often with palmettes, cartouches or a meander.'],[5,'Guard stripes','حاشیه کوچک (باریکه)','hashie-ye kuchak','Narrow stripes either side of the main border.'],[6,'Field','زمینه (متن)','zamineh, matn','The ground inside the borders, plain or filled with a repeat.'],[7,'Medallion','ترنج','toranj','The central motif of a medallion rug.'],[8,'Pendant','سرترنج','sar-toranj','The end-pieces above and below the medallion.'],[9,'Corner pieces','لچک','lachak','Quarter medallions in the corners; with the medallion they give the lachak-toranj layout.'],[10,'Cartouche / signature','کتیبه (امضا)','katibeh, emza','A panel with an inscription, date or the workshop’s signature, usually at the top end.']];
+const TERMS=[['Warp','تار','tar','Vertical threads strung on the loom; the fringe is their ends'],['Weft','پود','pud','Horizontal threads passed between knot rows to lock them'],['Knot','گره','gereh','The tuft tied around warps'],['Pile','پرز','porz','The cut ends of the knots that make the surface'],['Knot rows per 7 cm','رج','raj','Iranian density measure: knots across one gereh (about 7 cm)'],['Loom','دار','dar','Horizontal for nomads, vertical in towns'],['Hook','قلاب','qollab','Knotting hook used in Tabriz'],['Design cartoon','نقشه','naqsheh','Squared paper design the city weaver follows'],['Colour banding','ابرش','abrash','Bands from new dye batches; normal in village and tribal rugs'],['Washing','شستشو','shost-o-shu','Final wash; chemical washing can fake age']];
+const KNOTS=[['sym','Symmetric (Turkish)','گره ترکی (متقارن)','gereh-e torki','The yarn wraps both warps and both ends come up between them. Two equal bumps on the back.',r=>r.kn.includes('s')],['asymL','Asymmetric (Persian), open left','گره فارسی (نامتقارن)','gereh-e farsi','Wraps one warp and passes behind the next; one end comes up outside the pair. Unequal bumps on the back.',r=>r.kn.includes('a')],['asymR','Asymmetric, open right','گره فارسی، باز به راست','farsi, baz be rast','The mirror image. Typical of Tekke and most Turkmen rugs.',r=>r.id==='turkmen'],['jufti','Jufti (false knot)','گره جفتی','gereh-e jofti','Either knot tied over four warps instead of two. Half the labour and half the density; wears faster.',r=>r.kn.includes('j')],['tibetan','Tibetan','گره تبتی','gereh-e tebbati','Loops tied continuously around a temporary rod, then cut. Not used in Persian rugs; seen in Tibetan and Nepalese "Persian-design" pieces.',()=>false],['spanish','Spanish (single-warp)','گره اسپانیایی','gereh-e espaniai','Tied around one warp, alternating warps each row. Not used in Iran; historic Spanish carpets.',()=>false]];
+
+const table=(id,head,rows,fn)=>{$(id).innerHTML='<thead><tr>'+head.map(h=>`<th>${esc(h)}</th>`).join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map((c,i)=>`<td data-l="${esc(head[i])}">${fn?fn(c,i):i===0?'<b>'+esc(c)+'</b>':esc(c)}</td>`).join('')+'</tr>').join('')+'</tbody>'};
+table('t-hand',['Test','Hand-knotted','Hand-tufted','Machine-made'],HAND);
+const svgImg=s=>{const m=s.match(/viewBox="[\d.\- ]+ [\d.\- ]+ ([\d.]+) ([\d.]+)"/);return `<img src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(s.includes('xmlns=')?s:s.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"'))}" alt="" class="svgimg"${m?` style="aspect-ratio:${m[1]}/${m[2]}"`:''}>`};
+table('t-dyes',['Colour','Natural source','For identification'],DYES);
+table('t-hist',['Period','Dates','What happened'],HIST);
+table('t-sym',['Motif','Traditional reading','Confidence'],SYM.map(r=>[r[0],...r.slice(2)]),(c,i)=>i===0?`<b>${esc(c)}</b>`:esc(c));
+table('t-terms',['Term','Say it','Meaning'],TERMS.map(r=>[r[0],r[2],r[3]]),(c,i)=>i===1?`<span class="tr">${esc(c)}</span>`:i===0?`<b>${esc(c)}</b>`:esc(c));
+$('t-motifs').innerHTML='<thead><tr><th></th><th>Motif</th><th>Persian name</th><th>Description</th><th>Typical in</th></tr></thead><tbody>'+MOTIFS.map(([k,n,fa,tr,d,w])=>`<tr><td class="ic" data-l="">${svgImg(D.motif(k))}</td><td data-l="Motif"><b>${esc(n)}</b></td><td data-l="Persian name"><span class="fa">${esc(fa)}</span><span class="tr">${esc(tr)}</span></td><td data-l="Description">${esc(d)}</td><td data-l="Typical in">${esc(w)}</td></tr>`).join('')+'</tbody>';
+$('layouts').innerHTML=LAYOUTS.map(([n,fa,tr,lay,w],i)=>`<figure>${svgImg(D.rug(['#efe6d2','#1f2d5c','#a3242b'],lay,100+i))}<figcaption><span class="fa">${esc(fa)}</span><b>${esc(n)}</b> <span class="tr">${esc(tr)}</span><br><span class="note">${esc(w)}</span></figcaption></figure>`).join('');
+$('traits').innerHTML=TRAITS.map(([h,b])=>`<div><h3>${esc(h)}</h3><p>${esc(b)}</p></div>`).join('');
+let anatDone=false;const anatInit=()=>{if(anatDone)return;anatDone=true;$('anat-pic').innerHTML=D.anatomy()};
+$('anat-legend').innerHTML=ANAT.map(([n,en,fa,tr,d])=>`<li><span class="n">${n}</span><span><b>${esc(en)}</b> <span class="tr">${esc(tr)}</span></span><span class="fa">${esc(fa)}</span><p>${esc(d)}</p></li>`).join('');
+$('knots').innerHTML=KNOTS.map(([k,en,fa,tr,d,f])=>{const us=R.filter(f);return `<div class="knot">${D.knot(k)}<span class="fa">${esc(fa)}</span><b>${esc(en)}</b> <span class="tr">${esc(tr)}</span><p>${esc(d)}</p>${us.length?`<p class="note">Used in ${us.length} place${us.length>1?'s':''} here, e.g. ${us.slice(0,6).map(r=>`<a href="#region-${r.id}">${esc(r.n)}</a>`).join(', ')}${us.length>6?'…':''}</p>`:''}</div>`}).join('');
+
+// ---------- Regions: map, list, detail
+const CASPIAN=[[48.8,38.4],[48.9,39.0],[49.3,39.5],[49.4,40.0],[49.6,40.6],[50.4,41.2],[52.8,41.2],[52.9,40.3],[53.1,39.8],[53.0,39.2],[53.4,38.9],[53.9,38.4],[53.9,37.3],[53,36.9],[51.5,36.8],[50.2,37.4],[49,37.6]];
+const GULF=[[48.0,30.0],[48.5,29.9],[49,30.4],[50.1,30.1],[50.6,29.2],[51.4,27.9],[52.6,27.4],[54,26.6],[55,26.7],[56.3,27.2],[56.9,27],[57.3,25.9],[58.9,25.5],[60.4,25.3],[61.6,25.2],[64,25.1],[64,21.5],[59.8,22.4],[58.8,23.5],[57.8,23.7],[56.6,24.4],[56.3,25.4],[56.4,26.2],[56.1,26.1],[55.5,25.5],[54.3,24.4],[52.5,24.2],[51.6,24.3],[51.6,25.9],[51.2,26.1],[50.8,25.5],[50.5,25.0],[50.2,25.8],[49.6,26.7],[48.9,27.6],[48.4,28.5],[47.9,29.4]];
+const OUT=[[44,39.4],[44.8,39.7],[45.5,38.9],[46.5,38.9],[47.9,39.6],[48.4,39],[48,38.5],[48.8,38.4],[49,37.6],[50.2,37.4],[51.5,36.8],[53,36.9],[53.9,37.3],[55.4,38],[56.3,38.1],[57.2,38.2],[58.4,37.6],[59.3,37.5],[60.4,36.6],[61.2,36.6],[61,35.6],[60.6,34.3],[60.9,33.5],[60.6,33.1],[60.9,31.5],[61.7,31.4],[61.8,30.8],[60.9,29.9],[61.4,28.8],[62.8,28.2],[62.8,27.2],[63.3,26.7],[61.8,26.2],[61.6,25.2],[60.4,25.3],[58.9,25.5],[57.3,25.9],[56.9,27],[56.3,27.2],[55,26.7],[54,26.6],[52.6,27.4],[51.4,27.9],[50.6,29.2],[50.1,30.1],[49,30.4],[48.5,29.9],[48,30.5],[47.7,31],[47.8,31.8],[47.4,32.4],[46.1,33],[45.4,33.9],[45.5,34.6],[45.9,35],[45.4,35.9],[45.1,36.6],[44.8,37.15],[44.2,37.9],[44.4,38.3]];
+let filt='all',sel='kashan';var favs=new Set();try{favs=new Set(JSON.parse(localStorage.getItem('farsh.fav.v1')||'[]'))}catch{}
+const TC={city:'var(--ind)',village:'var(--saf)',tribal:'var(--mad)'};
+const pass=r=>filt==='all'||r.t===filt||r.ar===filt||(filt==='fav'&&favs.has(r.id));
+const FL=[['all','All'],['city','City workshop'],['village','Village'],['tribal','Tribal'],...Object.entries(AREAS).map(([k,v])=>[k,v.split(' (')[0].split(':')[0]])];
+$('tfilter').innerHTML=FL.map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${k===filt}">${esc(l)}</button>`).join('');
+$('tfilter').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;filt=b.dataset.f;[...$('tfilter').children].forEach(c=>c.setAttribute('aria-pressed',c===b));drawMap();renderList()};
+$('rcount').textContent=`${R.length} places: cities, village groups and tribes. Production type is usually visible before the town: city workshop rugs are fine and curvilinear, village rugs medium and often geometric, tribal rugs all wool, coarse and irregular.`;
+const mapEl=$('map');
+const drawMap=()=>{const W=mapEl.clientWidth,H=mapEl.clientHeight;if(!W)return;const x0=43.6,x1=63.6,y0=23.6,y1=41.2,m=14;const sc=Math.min((W-2*m)/(x1-x0),(H-2*m)/(y1-y0));const ox=(W-sc*(x1-x0))/2,oy=(H-sc*(y1-y0))/2;const P=(x,y)=>[ox+(x-x0)*sc,oy+(y1-y)*sc];
+ const path='M'+OUT.map(p=>P(...p).map(v=>v.toFixed(1)).join(',')).join('L')+'Z';
+ const vis=R.filter(pass);const big=W>=520;const lab=r=>r.id===sel||big||vis.length<14;
+ const dot=r=>{const[cx,cy]=P(r.x,r.y);const on=r.id===sel;return `<g data-r="${r.id}" style="cursor:pointer"><title>${esc(r.n)}</title><circle cx="${cx}" cy="${cy}" r="14" fill="transparent"/><circle cx="${cx}" cy="${cy}" r="${on?8:r.m?5.5:4}" fill="${TC[r.t]}" stroke="var(--bg)" stroke-width="${on?2.5:1.5}"/></g>`};
+ const label=r=>{const[cx,cy]=P(r.x,r.y);const right=r.x<56;const on=r.id===sel;return `<text x="${cx+(right?10:-10)}" y="${cy+4}" text-anchor="${right?'start':'end'}" style="font-weight:${on?700:400};pointer-events:none">${esc(r.n.replace(/ \(.*\)/,'').replace(' tribal',''))}</text>`};
+ const placed=[];const labs=vis.filter(lab).sort((p,q)=>(q.id===sel)-(p.id===sel)||(q.m||0)-(p.m||0)).filter(r=>{const[cx,cy]=P(r.x,r.y);const w=r.n.replace(/ \(.*\)/,'').replace(' tribal','').length*7+10;const right=r.x<56;const b=[right?cx+6:cx-6-w,cy-9,right?cx+6+w:cx-6,cy+7];if(placed.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]))return false;placed.push(b);return true});
+ const poly=a=>'M'+a.map(p=>P(...p).map(v=>v.toFixed(1)).join(',')).join('L')+'Z';const sl=(x,y,rot,t,fa,big)=>{const[a,b]=P(x,y);return `<text class="sealab${big?' big':''}" x="${a.toFixed(1)}" y="${b.toFixed(1)}" text-anchor="middle" transform="rotate(${rot} ${a.toFixed(1)} ${b.toFixed(1)})">${t}<tspan class="fa" x="${a.toFixed(1)}" dy="15">${fa}</tspan></text>`};
+ mapEl.innerHTML=`<svg role="img" aria-label="Weaving centres of Iran, with the Caspian Sea, Persian Gulf and Sea of Oman"><clipPath id="mclip"><rect width="${W}" height="${H}"/></clipPath><g clip-path="url(#mclip)"><path class="sea" d="${poly(CASPIAN)}"/><path class="sea" d="${poly(GULF)}"/></g><path d="${path}" fill="var(--bg)" stroke="var(--ind)" stroke-width="1.5"/>${sl(51.5,40.0,0,'Caspian Sea','دریای خزر')}${sl(52.3,26.35,33,'Persian Gulf','خلیج فارس',1)}${sl(59.6,24.35,-8,'Sea of Oman','دریای عمان')}`+vis.filter(r=>r.id!==sel).map(dot).join('')+(byId[sel]&&pass(byId[sel])?dot(byId[sel]):'')+labs.map(label).join('')+'</svg>';};
+mapEl.onclick=e=>{const g=e.target.closest('[data-r]');if(g)location.hash='region-'+g.dataset.r};
+const mapRO=new ResizeObserver(drawMap);mapRO.observe(mapEl);
+const __rc={};const rugURL=r=>__rc[r.id]||(__rc[r.id]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(D.rugFor(r)));
+// rug pictures in lists are drawn only when they scroll into view, as images (one element instead of hundreds)
+const lazyIO=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const i=e.target;lazyIO.unobserve(i);const r=byId[i.dataset.rug];if(r)i.src=rugURL(r)}},{rootMargin:'300px'});
+const lazyRugs=root=>root&&root.querySelectorAll('img[data-rug]:not([src])').forEach(i=>lazyIO.observe(i));
+const rugImg=r=>`<img data-rug="${r.id}" alt="" decoding="async">`;
+const renderList=()=>{const vis=R.filter(pass);$('rlist').innerHTML=Object.entries(AREAS).map(([k,v])=>{const rs=vis.filter(r=>r.ar===k);return rs.length?`<div class="area"><h3>${esc(v)}</h3><div class="rlist">${rs.map(r=>`<a class="rcard" href="#region-${r.id}"><span class="mini">${rugImg(r)}</span><span><b>${favs.has(r.id)?'★ ':''}${esc(r.n)}</b><span>${esc(TYPES[r.t])} · ${esc(r.d)} KPSI</span></span></a>`).join('')}</div></div>`:''}).join('');lazyRugs($('rlist'))};
+const KNAME={s:'symmetric',a:'asymmetric',j:'jufti'},KDRAW={s:'sym',a:'asymL',j:'jufti'};
+const renderDetail=()=>{const r=byId[sel];if(!r||!r.k)return;const sib=R.filter(x=>x.ar===r.ar&&x.id!==r.id);const kd=r.id==='turkmen'?'asymR':KDRAW[r.kn[0]];
+ $('rdetail').innerHTML=`<div class="dtools"><button class="chip" data-fav="${r.id}" aria-pressed="${favs.has(r.id)}">${favs.has(r.id)?'★ Saved':'☆ Save'}</button><button class="chip" data-cmp="${r.id}">Compare</button></div><h2>${esc(r.n)}<span class="fa">${esc(r.fa||'')}</span></h2><p class="note" style="margin:0 0 6px">${esc(TYPES[r.t])} · ${esc(AREAS[r.ar])}${r.aka?' · also '+esc(r.aka):''}</p>
+ <div class="pics"><figure class="ill">${D.rugFor(r)}<figcaption>Typical design, drawn (not a photo)</figcaption></figure><figure><div class="bk">${D.back(r)}</div><figcaption>${esc(D.backCaption(r))}</figcaption><div class="kn" style="display:flex;gap:10px;align-items:center">${D.knot(kd,r.c[0]==='#efe6d2'?r.c[1]:r.c[0])}<span class="note">How the ${esc(KNAME[r.kn[0]])} knot is tied${r.kn.length>1?' (also '+r.kn.slice(1).map(k=>KNAME[k]).join(', ')+')':''}</span></div></figure></div>
+ <p>${esc(r.a)}</p><dl class="kv"><dt>Area</dt><dd>${esc(r.area||AREAS[r.ar])}</dd><dt>Knot</dt><dd>${esc(r.k)}</dd><dt>Density</dt><dd>${esc(r.d)} knots per sq. inch</dd><dt>Foundation</dt><dd>${esc(r.f)}</dd><dt>Wefts, back</dt><dd>${esc(r.w)}</dd><dt>Edges, ends</dt><dd>${esc(r.e)}</dd><dt>Palette</dt><dd>${esc(r.p)}</dd><dt>Designs</dt><dd>${esc(r.g)}</dd></dl>
+ ${sib.length?`<p class="note" style="margin:14px 0 4px">Also in ${esc(AREAS[r.ar])}</p><div class="chips">${sib.map(x=>`<a class="chip" href="#region-${x.id}">${esc(x.n)}</a>`).join('')}</div>`:''}`};
+renderList();
+$('t-prov').innerHTML='<thead><tr><th>Province</th><th>Places</th></tr></thead><tbody>'+(window.FARSH_PROVINCES||[]).map(([p,ids,note])=>`<tr><td data-l="Province"><b>${esc(p)}</b></td><td data-l="Places">${ids.length?ids.filter(i=>byId[i]).map(i=>`<a href="#region-${i}">${esc(byId[i].n)}</a>`).join(', '):`<span class="note">${esc(note||'')}</span>`}</td></tr>`).join('')+'</tbody>';
+
+// ---------- Structure scorer (works without Claude)
+const Q=[['kn','Knot type',[['s','Symmetric (2 equal bumps)'],['a','Asymmetric (unequal)'],['j','Jufti (over 4 warps)']]],['wf','Wefts between rows',[['1','One (dashes)'],['2','Two'],['3','Three, thick middle']]],['fd','Foundation (fringe)',[['cotton','Cotton'],['wool','Wool'],['silk','Silk']]],['wc','Weft colour',[['blue','Blue'],['red','Red or orange'],['brown','Dark brown'],['natural','Undyed']]],['t','Overall look',[['city','Fine, curvilinear'],['village','Medium, geometric'],['tribal','Coarse, all wool, irregular']]]];
+const W8={kn:3,wf:3,fd:2,wc:2,t:1.5};
+const ans={};
+$('scoreform').innerHTML=Q.map(([k,l,o])=>`<div style="margin-bottom:10px"><div class="note">${l}</div><div class="chips" data-q="${k}">${o.map(([v,t])=>`<button class="chip" data-v="${v}" aria-pressed="false">${t}</button>`).join('')}</div></div>`).join('')+'<button class="btn" id="sclear">Clear</button>';
+$('scoreform').onclick=e=>{if(e.target.id==='sclear'){for(const k in ans)delete ans[k];document.querySelectorAll('#scoreform .chip').forEach(c=>c.setAttribute('aria-pressed','false'));return renderScore()}const b=e.target.closest('[data-v]');if(!b)return;const k=b.parentElement.dataset.q;ans[k]=ans[k]===b.dataset.v?undefined:b.dataset.v;[...b.parentElement.children].forEach(c=>c.setAttribute('aria-pressed',c.dataset.v===ans[k]));renderScore()};
+const renderScore=()=>{const ks=Object.keys(ans).filter(k=>ans[k]);if(!ks.length){$('scoreout').innerHTML='<h3>Best matches</h3><p class="note">Choose at least one trait.</p>';return}
+ const max=ks.reduce((s,k)=>s+W8[k],0);
+ const sc=R.map(r=>{let s=0;for(const k of ks){const v=ans[k];const have=k==='t'?[r.t]:k==='wf'?r.wf.map(String):r[k];if(have.includes(v))s+=W8[k]*(have.length>1?.85:1)}return[r,Math.round(100*s/max)]}).sort((a,b)=>b[1]-a[1]||(b[0].m||0)-(a[0].m||0)).slice(0,10);
+ $('scoreout').innerHTML='<h3>Best matches</h3>'+sc.map(([r,p])=>`<div class="row"><a href="#region-${r.id}">${esc(r.n)}</a><div class="meter"><i style="width:${p}%"></i></div><span>${p}%</span></div>`).join('')+'<p class="note" style="margin-top:8px">Share of the chosen traits that match each profile, weighted toward knot and weft. Typical traits, not rules.</p>'};
+renderScore();
+
+// ---------- Routing
+const VIEWS=['identify','map','patterns','studio','timeline','howmade','regions','compare','play','anatomy','motifs','structure','dyes'];
+const route=()=>{let h=location.hash.slice(1)||'identify';if(h.startsWith('studio=')){h='studio';if(window.__farshStudioHash)window.__farshStudioHash()}if(h.startsWith('region-')){const id=h.slice(7);if(byId[id]&&byId[id].k){sel=id;renderDetail();drawMap()}h='regions'}if(!VIEWS.includes(h))h='identify';VIEWS.forEach(v=>$('v-'+v).classList.toggle('on',v===h));document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+h));if(h==='anatomy')anatInit();if(h==='regions'){renderDetail();requestAnimationFrame(drawMap)}if(h==='compare'&&window.__farshCmp)window.__farshCmp();if(h==='map'&&window.__farshAtlas)window.__farshAtlas();if(h==='patterns'&&window.__farshPatterns)window.__farshPatterns();if(h==='studio'&&window.__farshStudio)window.__farshStudio();if(h==='timeline'&&window.__farshTimeline)window.__farshTimeline();if(h==='howmade'&&window.__farshHowmade)window.__farshHowmade()};
+// in-app links change the hash directly, so the embedding viewer never treats them as a page load (which would land on Identify)
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey)return;const h=a.getAttribute('href').slice(1);if(!h)return;e.preventDefault();if(location.hash.slice(1)===h){route();if(h.startsWith('region-'))$('rdetail').scrollIntoView({block:'nearest'})}else location.hash=h});
+addEventListener('hashchange',()=>{route();if(location.hash.startsWith('#region-'))$('rdetail').scrollIntoView({block:'nearest'})});
+route();
+
+// ---------- Identifier
+const SLOTS=[['front','Whole front','The entire rug, flat, shot from above'],['back','Back','Flip a corner; include a coin or ruler'],['motif','Motif close-up','One medallion or repeating motif'],['border','Border','A section of the border and guard stripes'],['ends','Ends and sides','Fringe, kilim end and side binding']];
+const photos={};let sample=null,maxImg=5,busy=false,last=null,ctl=null;const asked=new Set();
+const renderSlots=()=>{$('slots').innerHTML=SLOTS.map(([k,l,h])=>{const p=photos[k];return `<div class="slot${k==='front'?' main':''}${asked.has(k)?' ask':''}" id="slot-${k}">${p?`<img src="${p.url}" alt="${esc(l)}">${p.q?.issues?.length?`<span class="qwarn" title="This photo may limit accuracy">⚠ ${esc(p.q.issues.join(', '))}</span>`:''}`:`<div class="ph">${esc(h)}</div>`}<div class="bar"><b>${esc(l)}</b><label title="Take a photo">Camera<input type="file" accept="image/*" capture="environment" data-k="${k}"></label><label title="Choose a photo">Choose<input type="file" accept="image/*" data-k="${k}"></label>${p?`<button class="x" data-del="${k}" aria-label="Remove ${esc(l)}">✕</button>`:''}</div></div>`}).join('');updGo()};
+const updGo=()=>{const n=Object.keys(photos).length;$('analyse').disabled=busy||!photos.front||!sample;$('analyse').textContent=last?'Refine with these photos':'Identify this rug';if(!sample)return;$('status').textContent=!photos.front?'Add a photo of the whole front to begin.':`${n} photo${n>1?'s':''} ready.`};
+const shrink=async(file,max=1600)=>{try{const bm=await createImageBitmap(file);const s=Math.min(1,max/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||file),'image/jpeg',.88))}catch{return file}};
+const thumb=async blob=>{try{const bm=await createImageBitmap(blob);const s=96/Math.max(bm.width,bm.height);const c=document.createElement('canvas');c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.7)}catch{return ''}};
+$('slots').addEventListener('change',async e=>{const k=e.target.dataset.k,f=e.target.files?.[0];if(!k||!f)return;const blob=await shrink(f);if(photos[k])URL.revokeObjectURL(photos[k].url);photos[k]={blob,url:URL.createObjectURL(blob)};asked.delete(k);renderSlots();quality(blob).then(q=>{if(photos[k]?.blob===blob){photos[k].q=q;renderSlots()}})});
+$('slots').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(!d)return;URL.revokeObjectURL(photos[d.dataset.del].url);delete photos[d.dataset.del];renderSlots()});
+$('reset').onclick=()=>{ctl?.abort();for(const k in photos){URL.revokeObjectURL(photos[k].url);delete photos[k]}asked.clear();last=null;['f-size','f-kpsi','f-mat','f-notes','o-kn','o-wf','o-fd','o-wc'].forEach(i=>$(i).value='');$('result').innerHTML='<h2>Ready for a new rug</h2><p>Add a photo of the whole front to begin.</p>';renderSlots()};
+
+const ERR={not_granted:'Claude was not allowed for this page, so photo identification is off. The encyclopaedia and the structure scorer still work.',sampling_disabled:'Claude is not available on this account.',rate_limited:'Too many requests or usage limit reached. Try again in a while.',image_rejected:'One of the photos could not be read. Try a JPEG or PNG.',refused:'Claude declined this request. Try different photos.',invalid_json:'The answer came back garbled. Try again.',session_expired:'Please sign in to Claude again.'};
+const showThinking=(t='Studying the rug…',n='Checking structure first, then design.')=>{$('result').innerHTML=`<div class="think"><div class="loom"></div><div><b>${esc(t)}</b><div class="note">${esc(n)} Both steps together take one to two minutes.</div></div></div><button class="btn" id="stop" style="margin-top:12px">Stop</button>`;$('stop').onclick=()=>ctl?.abort()};
+const renderResult=(res,live=true)=>{const into=$('result');const h=res.handmade||{};const cands=(res.candidates||[]).filter(c=>c&&c.id);
+ into.innerHTML=`<h2>${cands[0]&&byId[cands[0].id]?'Most likely '+esc(byId[cands[0].id].n):'Assessment'}</h2>
+ <div class="verdict"><span class="dot" style="background:${h.verdict==='hand-knotted'?'#2f7d4a':h.verdict==='uncertain'?'var(--saf)':'var(--mad)'}"></span><div><b>${esc(h.verdict||'uncertain')}</b> · ${esc(h.reason||'')}</div></div>
+ ${(res.quality||[]).length?`<div class="asks"><b>Photo problems that limit accuracy</b><ul>${res.quality.map(q=>`<li><b>${esc((SLOTS.find(s=>s[0]===q.slot)||[,'Photo '+q.image])[1])}:</b> ${esc(q.issue)}. ${esc(q.fix||'')}</li>`).join('')}</ul></div>`:''}
+ <p>${esc(res.summary||'')}</p>
+ ${cands.map(c=>{const r=byId[c.id]||{n:c.id};const p=Math.max(0,Math.min(100,+c.confidence||0));return `<div class="cand"><div class="hd">${r.k?`<a href="#region-${esc(c.id)}">${esc(r.n)}</a>`:`<a>${esc(r.n)}</a>`}<span class="pc">${p}%</span></div><div class="meter"><i style="width:${p}%"></i></div>${c.fit!=null&&c.cover>=2?`<p class="note" style="margin:4px 0 0">Structure check: ${c.fit}% of the observed traits fit this place${(c.why||[]).length?' ('+esc(c.why.join(', '))+')':''}</p>`:''}<ul>${(c.match||[]).map(t=>`<li class="y">${esc(t)}</li>`).join('')}${(c.conflict||[]).map(t=>`<li class="n">${esc(t)}</li>`).join('')}</ul></div>`}).join('')}
+ <p style="margin-top:12px"><b>Period.</b> ${esc(res.period||'Not determined')}<br><b>Certainty.</b> ${esc(res.certainty||'low')}</p>
+ ${(res.structTop||[]).length?`<details><summary>Structure-only ranking</summary><p class="note">Places ranked only by the observed knots, wefts, foundation, density and motifs, without Claude's judgement.</p><ol>${res.structTop.map(s=>`<li><a href="#region-${esc(s.id)}">${esc(byId[s.id]?.n||s.id)}</a> · ${s.fit}%</li>`).join('')}</ol></details>`:''}${(res.seen||[]).length?`<details open><summary>What it saw</summary><ul>${res.seen.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></details>`:''}
+ ${(res.requests||[]).length&&live?`<div class="asks"><b>To be surer, add these photos</b><ol>${res.requests.map(q=>`<li><b>${esc((SLOTS.find(s=>s[0]===q.slot)||[,q.slot])[1])}:</b> ${esc(q.ask)} <span class="note">${esc(q.why||'')}</span></li>`).join('')}</ol><p class="note" style="margin:6px 0 0">The matching slots are highlighted. Add the photos, then tap “Refine”.</p></div>`:''}`};
+const HKEY='farsh.history.v1';
+const loadH=()=>{try{return JSON.parse(localStorage.getItem(HKEY)||'[]')}catch{return[]}};
+const renderH=()=>{const h=loadH();$('histbox').hidden=!h.length;$('hist').innerHTML=h.map((e,i)=>`<button data-h="${i}">${e.thumb?`<img src="${esc(e.thumb)}" alt="">`:''}<span><b>${esc(byId[e.res.candidates?.[0]?.id]?.n||'Unclear')}</b> ${esc(e.res.candidates?.[0]?.confidence??'')}%<br><span class="note">${esc(new Date(e.t).toLocaleString(window.__farshLang==='fa'?'fa-IR':undefined))}</span></span></button>`).join('')};
+$('hist').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const en=loadH()[+b.dataset.h];if(en){renderResult(en.res,false);$('result').insertAdjacentHTML('afterbegin','<p class="note">Saved result. Photos are not kept.</p>')}};
+renderH();
+// ---- photo quality: size, light and sharpness, measured on the device before sending
+const quality=async blob=>{try{const bm=await createImageBitmap(blob);const W=256,s=W/Math.max(bm.width,bm.height),w=Math.max(8,Math.round(bm.width*s)),h=Math.max(8,Math.round(bm.height*s));const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(bm,0,0,w,h);const d=x.getImageData(0,0,w,h).data;const g=new Float32Array(w*h);let sum=0,hi=0;for(let i=0;i<w*h;i++){const v=.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2];g[i]=v;sum+=v;if(v>250)hi++}
+ let m=0,m2=0,n=0;for(let y=1;y<h-1;y++)for(let x2=1;x2<w-1;x2++){const i=y*w+x2,l=4*g[i]-g[i-1]-g[i+1]-g[i-w]-g[i+w];m+=l;m2+=l*l;n++}const sharp=m2/n-(m/n)**2,bright=sum/(w*h),glare=hi/(w*h);
+ const issues=[];if(Math.min(bm.width,bm.height)<700)issues.push('low resolution');if(bright<55)issues.push('too dark');if(bright>215)issues.push('too bright');if(glare>.08)issues.push('glare');if(sharp<35)issues.push('may be blurry');return{w:bm.width,h:bm.height,bright,sharp,issues}}catch{return{issues:[]}}};
+const OWN=[['o-kn','kn'],['o-wf','wf'],['o-fd','fd'],['o-wc','wc']];
+const ownerStruct=()=>Object.fromEntries(OWN.map(([id,k])=>[k,$(id).value]).filter(([,v])=>v));
+const kpsiIn=()=>{const n=($('f-kpsi').value.match(/\d+(\.\d+)?/g)||[]).map(Number);return n.length>=2?n[0]*n[1]:n.length===1?(n[0]>40?n[0]:n[0]*n[0]):null};
+const kRange=r=>{const n=(String(r.d||'').match(/\d+/g)||[]).map(Number);return n.length>=2?[n[0],n[1]]:n.length?[n[0]*.7,n[0]*1.4]:null};
+const MW={herati:'herati|mahi',boteh:'boteh|paisley',mina:'mina',shahabbasi:'shah abbas|palmette',harshang:'harshang|crab',henna:'henna',eslimi:'eslimi|arabesque',cloud:'cloud',garus:'garus|ram',murgh:'bird|murgh',gul:'gul|gol\\b|guls',hooked:'hooked|lattice',cypress:'cypress',tree:'tree',vase:'vase|gol-dani|goldani',animal:'animal|hunting|lion|deer',star:'star'};
+const LAYM={'medallion and corners':['med','medg','multi'],'all-over repeat':['herati','lattice','gul','vase','garden'],prayer:['prayer'],pictorial:['hunt','tree'],'garden compartments':['garden'],lattice:['lattice','garden'],'open field':['open'],stripes:['open']};
+// ---- structure-first scoring of every profile from what was observed (owner's answers count as certain)
+const fitAll=o=>{const own=ownerStruct();const pick=(k,ov)=>own[k]?{v:own[k],p:1}:(ov&&ov.v&&ov.v!=='unknown'?{v:String(ov.v),p:Math.max(0,Math.min(1,+ov.p||0))}:null);
+ const T={kn:pick('kn',o.knot),wf:pick('wf',o.wefts),fd:pick('fd',o.foundation),wc:pick('wc',o.weftColour),t:o.look&&o.look.v!=='unknown'?{v:o.look.v,p:+o.look.p||0}:null};
+ let kp=kpsiIn(),kpP=1;if(!kp&&o.kpsi&&o.kpsi.h&&o.kpsi.v&&(+o.kpsi.p||0)>.3){kp=o.kpsi.h*o.kpsi.v;kpP=+o.kpsi.p}
+ const mot=(o.motifs||[]).filter(m=>MW[m]),lay=o.layout&&LAYM[o.layout.v];
+ return R.map(r=>{let num=0,den=0;const why=[];const add=(w,p,m,lab)=>{den+=w*p;num+=w*p*m;if(p>=.5&&lab)why.push((m>=.8?'✓ ':m>0?'~ ':'✗ ')+lab)};
+  const W8={kn:3,wf:3,fd:2,wc:2};for(const k in W8){const t=T[k];if(!t)continue;const have=(k==='wf'?(r.wf||[]).map(String):r[k])||[];add(W8[k],t.p,have.includes(t.v)?(have.length>1?.85:1):0,{kn:'knot',wf:'wefts',fd:'foundation',wc:'weft colour'}[k])}
+  if(T.t)add(1.5,T.t.p,r.t===T.t.v?1:(r.t==='village'||T.t.v==='village')?.35:0,'overall look');
+  const kr=kRange(r);if(kp&&kr)add(2,kpP,kp>=kr[0]&&kp<=kr[1]?1:(kp>=kr[0]*.7&&kp<=kr[1]*1.3)?.5:0,'knot density');
+  const g=String(r.g||'').toLowerCase();if(mot.length)add(1.5,.6,mot.filter(m=>new RegExp(MW[m]).test(g)).length/mot.length,'motifs');
+  if(lay)add(1,.6*(+o.layout.p||.6),lay.includes(r.lay)?1:0,'layout');
+  return{r,fit:den?num/den:0,cover:den,why}}).sort((a,b)=>b.fit-a.fit||b.cover-a.cover||(b.r.m||0)-(a.r.m||0))};
+const profOf=r=>`${r.id} | ${r.n}${r.aka?' ('+r.aka+')':''} | ${TYPES[r.t]}, ${AREAS[r.ar]} | knot: ${r.k} | KPSI ${r.d} | foundation: ${r.f} | wefts/back: ${r.w} | edges/ends: ${r.e} | palette: ${r.p} | designs: ${r.g}`;
+const photoList=order=>order.map((k,i)=>`image ${i+1} = ${SLOTS.find(s=>s[0]===k)[1]}`).join('; ');
+const ownerNotes=()=>{const o=ownerStruct();return `size ${$('f-size').value||'unknown'}; counted knots per inch ${$('f-kpsi').value||'not counted'}; pile ${$('f-mat').value||'unknown'}; owner-checked structure: ${Object.keys(o).length?JSON.stringify(o):'none'}; other: ${$('f-notes').value.slice(0,600)||'none'}`};
+const MK=D.MKEYS.join(', ');
+const obsPrompt=order=>`You are an expert examiner of hand-made rugs. This is step 1 of 2: OBSERVE ONLY. Do not name a weaving place yet.
+PHOTOS: ${photoList(order)}.
+Owner's notes: ${ownerNotes()}.
+
+For every trait, report what the photos actually show and how sure you are (p from 0 to 1). If a photo does not show it, answer "unknown" with p 0. Never infer structure from the front design.
+How to read structure from the back:
+- Knot: symmetric (Turkish) shows two equal bumps per knot side by side; asymmetric (Persian) shows bumps of unequal size or a slight diagonal; jufti spans four warps, so knots look twice as wide with a sparse front.
+- Wefts: one weft per row shows short weft dashes between every row of knots on the back; two or more wefts are hidden; three wefts with a thick middle make a stiff, heavy rug (Bijar, Kerman). Undyed, blue, red or brown weft colour shows at the dashes or at the ends.
+- Depression: with deep warp depression only one bump per knot shows on the back and the rug is stiff.
+- Foundation: cotton fringe is white and smooth; wool fringe is hairy, often grey or brown; silk is lustrous.
+- Knot density: only if a ruler or coin gives scale, count knots in one inch horizontally (h) and vertically (v).
+- Hand-knotted backs show the design crisply with small irregularities; tufted rugs have a glued cloth backing; machine-made backs are perfectly regular and the fringe is sewn on.
+- Natural dyes show abrash and soft, harmonious colour; synthetic dyes can be harsh, with colour bleeding or fading to different hues at the tips versus the base.
+Also judge each photo's usefulness (blur, glare, too dark, cropped, angled, too far).
+
+Reply with only JSON:
+{"quality":[{"image":1,"issue":"none|blurry|glare|too dark|cropped|angled|too far|wrong subject","fix":"short tip"}],
+"handmade":{"verdict":"hand-knotted|hand-tufted|machine-made|uncertain","p":0.0,"evidence":["..."]},
+"knot":{"v":"s|a|j|unknown","p":0.0,"why":"..."},
+"wefts":{"v":"1|2|3|unknown","p":0.0,"why":"..."},
+"foundation":{"v":"cotton|wool|silk|unknown","p":0.0},
+"weftColour":{"v":"blue|red|brown|natural|unknown","p":0.0},
+"depression":{"v":"none|moderate|deep|unknown","p":0.0},
+"kpsi":{"h":null,"v":null,"p":0.0,"how":"..."},
+"pile":{"v":"wool|silk|wool and silk|viscose|unknown","p":0.0},
+"look":{"v":"city|village|tribal|unknown","p":0.0},
+"layout":{"v":"medallion and corners|all-over repeat|prayer|pictorial|garden compartments|lattice|stripes|open field|other","p":0.0},
+"drawing":{"v":"curvilinear|angular|mixed","p":0.0},
+"motifs":["only keys from: ${MK}"],
+"border":"short description","palette":["main colours"],
+"dyes":{"v":"natural|synthetic|mixed|unknown","p":0.0,"why":"..."},
+"selvedge":"...","ends":"...","inscription":"woven signature or date, transliterated, or empty",
+"nonIranianSigns":["..."],"ageSigns":["..."],"notes":["other distinctive details"]}`;
+const LANGNOTE=()=>window.__farshLang==='fa'?'\n\nLanguage: write every human-readable text value (reasons, notes, traits, requests, verdict text) in Persian (Farsi). Keep ids, keys and enum values exactly in English.':'';
+const matchPrompt=(order,obs,fits)=>{const short=fits.slice(0,14);return `You are an expert Persian rug identifier. This is step 2 of 2: decide where this rug was most likely woven.
+PHOTOS: ${photoList(order)}. Owner's notes: ${ownerNotes()}.
+STEP 1 OBSERVATIONS (from these same photos; recheck anything that looks wrong):
+${JSON.stringify(obs).slice(0,5000)}
+${last?`Previous assessment before new photos: ${JSON.stringify({candidates:last.candidates,certainty:last.certainty}).slice(0,1500)}\n`:''}
+SHORTLIST, ranked by a structure-first score of the observations against each profile (fit = weighted share of matching traits; cover = how much evidence was available):
+${short.map(f=>`${profOf(f.r)} | fit ${Math.round(f.fit*100)}% cover ${f.cover.toFixed(1)}`).join('\n')}
+OTHER PLACES you may pick if the evidence clearly fits better: ${R.filter(r=>!short.some(f=>f.r.id===r.id)).map(r=>`${r.id} (${r.n})`).join(', ')}
+
+RULES
+1. Structure with p of 0.6 or more outweighs design. A candidate that conflicts with confident structure needs a stated reason.
+2. Designs are copied across Iran and abroad. Consider "non-iranian" (Indian, Pakistani, Chinese, Nepalese Persian-design rugs) when the signs point there.
+3. Calibrate: with no back photo or unknown knot and weft, the top confidence must not exceed 55. Above 80 only when structure, density and design all agree. Confidences sum to at most 100.
+4. Prefer a specific village when the evidence supports it, otherwise name the main centre of the group.
+5. If the top confidence is below 60 or the top two are within 15 points, request up to 3 photos that would separate them, naming the slot (back, motif, border, ends, front), exactly what to frame and why.
+
+Reply with only JSON:
+{"handmade":{"verdict":"hand-knotted|hand-tufted|machine-made|uncertain","reason":"one sentence"},
+"candidates":[{"id":"place id or non-iranian","confidence":0,"match":["trait that fits"],"conflict":["trait that does not fit"]}],
+"period":"likely age band and why, one sentence","certainty":"high|medium|low",
+"summary":"two plain sentences for the owner",
+"requests":[{"slot":"back|motif|border|ends|front","ask":"what to photograph","why":"what it will settle"}]}
+Up to 3 candidates.`};
+const seenFrom=o=>{const L=[];const lab={s:'symmetric',a:'asymmetric',j:'jufti'};const t=(n,x,f=v=>v)=>{if(x&&x.v&&x.v!=='unknown')L.push(`${n}: ${f(x.v)} (${Math.round((+x.p||0)*100)}% sure)${x.why?' · '+x.why:''}`)};
+ t('Knot',o.knot,v=>lab[v]||v);t('Wefts per row',o.wefts);t('Foundation',o.foundation);t('Weft colour',o.weftColour);t('Warp depression',o.depression);if(o.kpsi&&o.kpsi.h&&o.kpsi.v)L.push(`Knot density: about ${o.kpsi.h} × ${o.kpsi.v} = ${o.kpsi.h*o.kpsi.v} per sq. inch (${Math.round((+o.kpsi.p||0)*100)}% sure)`);t('Pile',o.pile);t('Overall look',o.look);t('Layout',o.layout);t('Drawing',o.drawing);t('Dyes',o.dyes);
+ if((o.motifs||[]).length)L.push('Motifs: '+o.motifs.join(', '));if(o.border)L.push('Border: '+o.border);if(o.selvedge)L.push('Sides: '+o.selvedge);if(o.ends)L.push('Ends: '+o.ends);if(o.inscription)L.push('Inscription: '+o.inscription);(o.notes||[]).slice(0,3).forEach(n=>L.push(n));(o.nonIranianSigns||[]).slice(0,2).forEach(n=>L.push('Non-Iranian sign: '+n));return L};
+$('analyse').onclick=async()=>{if(busy||!sample||!photos.front)return;const order=SLOTS.map(s=>s[0]).filter(k=>photos[k]).slice(0,maxImg);busy=true;updGo();ctl=new AbortController();const imgs=order.map(k=>photos[k].blob);
+ try{showThinking('Step 1 of 2: reading the structure','Knots, wefts, foundation, density and dyes, before any guess at the place.');
+  const obs=await sample.json(obsPrompt(order),{images:imgs,modelTier:'complex',signal:ctl.signal});if(!obs||typeof obs!=='object')throw{code:'invalid_json'};
+  const fits=fitAll(obs);showThinking('Step 2 of 2: matching against 117 places',`Structure check shortlist: ${fits.slice(0,5).map(f=>f.r.n).join(', ')}…`);
+  const res=await sample.json(matchPrompt(order,obs,fits)+LANGNOTE(),{images:imgs,modelTier:'complex',signal:ctl.signal});if(!res||typeof res!=='object')throw{code:'invalid_json'};
+  // combine: each candidate carries its structure fit; strong structural conflict caps the confidence
+  const fm=Object.fromEntries(fits.map(f=>[f.r.id,f]));let capped=false;
+  res.candidates=(res.candidates||[]).filter(c=>c&&c.id).map(c=>{const f=fm[c.id];if(f){c.fit=Math.round(f.fit*100);c.cover=f.cover;c.why=f.why;if(f.cover>=4&&f.fit<.35&&(+c.confidence||0)>45){c.confidence=45;capped=true;(c.conflict=c.conflict||[]).push('The structure seen in the photos fits this place poorly, so its confidence was capped')}}return c}).sort((a,b)=>(+b.confidence||0)-(+a.confidence||0));
+  if(capped&&res.certainty==='high')res.certainty='medium';
+  res.seen=seenFrom(obs);res.quality=(obs.quality||[]).filter(q=>q&&q.issue&&q.issue!=='none').map(q=>({...q,slot:order[(+q.image||1)-1]}));res.obsHand=obs.handmade;res.structTop=fits.slice(0,5).map(f=>({id:f.r.id,fit:Math.round(f.fit*100)}));
+  last=res;asked.clear();(res.requests||[]).forEach(q=>{if(SLOTS.some(s=>s[0]===q.slot))asked.add(q.slot)});res.quality.forEach(q=>q.slot&&asked.add(q.slot));
+  renderResult(res);renderSlots();
+  try{const h=loadH();h.unshift({t:Date.now(),thumb:await thumb(photos.front.blob),res});localStorage.setItem(HKEY,JSON.stringify(h.slice(0,12)))}catch{}renderH();
+ }catch(e){if(e?.code==='cancelled'){$('result').innerHTML='<p>Stopped.</p>'}else{$('result').innerHTML=`<h2>Could not identify</h2><p>${esc(ERR[e?.code]||'Something went wrong reaching Claude. Try again.')}</p>`;if(['not_granted','sampling_disabled'].includes(e?.code))sample=null}}
+ finally{busy=false;updGo()}};
+renderSlots();
+$('status').textContent='Connecting to Claude…';
+(async()=>{const c=window.claude;sample=c?await c.use('sample'):null;let lim=null;if(sample)lim=await sample.limits().catch(()=>null);if(!sample||!lim?.images){sample=null;$('status').textContent='Photo identification works when this page is opened in Claude. The encyclopaedia and structure scorer work everywhere.';updGo();return}maxImg=Math.min(5,lim.images.maxCount||5);updGo()})();
+
+// ---------- Theme: auto / day / night
+const root=document.documentElement;let viewerTheme=root.getAttribute('data-theme');let mode='auto';
+try{mode=localStorage.getItem('farsh.theme')||'auto'}catch{}
+const applyTheme=()=>{const want=mode==='day'?'light':mode==='night'?'dark':viewerTheme;if(want){if(root.getAttribute('data-theme')!==want)root.setAttribute('data-theme',want)}else if(root.hasAttribute('data-theme'))root.removeAttribute('data-theme');document.querySelectorAll('#theme button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode))};
+const themeMO=new MutationObserver(()=>{const cur=root.getAttribute('data-theme');if(mode==='auto'){viewerTheme=cur}else applyTheme()});themeMO.observe(root,{attributes:true,attributeFilter:['data-theme']});
+$('theme').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=b.dataset.m;try{localStorage.setItem('farsh.theme',mode)}catch{}applyTheme()};
+applyTheme();
+
+// ---------- Search
+const norm=s=>String(s||'').toLowerCase();
+const sbox=$('search'),sres=$('sresults');
+const doSearch=()=>{const q=norm(sbox.value).trim();if(!q){sres.hidden=true;return}const hits=R.map(r=>{const name=norm(r.n),hay=[r.n,r.aka,r.fa,r.g,r.p,AREAS[r.ar],TYPES[r.t]].map(norm).join(' ');const sc=name.startsWith(q)?3:name.includes(q)?2:hay.includes(q)?1:0;return[r,sc]}).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]||(b[0].m||0)-(a[0].m||0)).slice(0,8);
+ sres.innerHTML=hits.length?hits.map(([r])=>`<a href="#region-${r.id}"><span class="mini"><img src="${rugURL(r)}" alt=""></span><span><b>${esc(r.n)}</b> <span class="fa">${esc(r.fa||'')}</span><br><span class="note">${esc(TYPES[r.t])} · ${esc(AREAS[r.ar])}</span></span></a>`).join(''):'<p class="note" style="padding:10px">No place matches. Try a town, tribe, motif or colour.</p>';sres.hidden=false};
+sbox.addEventListener('input',doSearch);sbox.addEventListener('focus',doSearch);
+sbox.addEventListener('keydown',e=>{if(e.key==='Enter'){const a=sres.querySelector('a');if(a){location.hash=a.getAttribute('href').slice(1);sres.hidden=true;sbox.blur()}}if(e.key==='Escape'){sres.hidden=true;sbox.blur()}});
+sres.addEventListener('click',()=>{sres.hidden=true;sbox.value=''});
+document.addEventListener('click',e=>{if(!e.target.closest('.searchbox'))sres.hidden=true});
+
+// ---------- Favourites
+const FKEY='farsh.fav.v1';
+const saveF=()=>{try{localStorage.setItem(FKEY,JSON.stringify([...favs]))}catch{}};
+const favChip=()=>{const c=$('tfilter').querySelector('[data-f="fav"]');if(c)c.textContent=`★ Saved (${favs.size})`};
+$('tfilter').insertAdjacentHTML('afterbegin',`<button class="chip" data-f="fav" aria-pressed="false">★ Saved (0)</button>`);favChip();
+$('rdetail').addEventListener('click',e=>{const b=e.target.closest('[data-fav]');if(b){const id=b.dataset.fav;favs.has(id)?favs.delete(id):favs.add(id);saveF();favChip();b.setAttribute('aria-pressed',favs.has(id));b.textContent=favs.has(id)?'★ Saved':'☆ Save';if(filt==='fav'){drawMap();renderList()}}const c=e.target.closest('[data-cmp]');if(c){cmpA=c.dataset.cmp;if(cmpB===cmpA)cmpB=cmpA==='kashan'?'heriz':'kashan';location.hash='compare'}});
+$('surprise').onclick=()=>{const pool=R.filter(pass);const r=pool[Math.floor(Math.random()*pool.length)]||R[0];location.hash='region-'+r.id};
+
+// ---------- Compare
+let cmpA='heriz',cmpB='kashan';
+const opts=[...R].sort((a,b)=>a.n.localeCompare(b.n)).map(r=>`<option value="${r.id}">${esc(r.n)}</option>`).join('');
+$('cmpA').innerHTML=opts;$('cmpB').innerHTML=opts;
+const ROWS=[['Type',r=>TYPES[r.t]],['Area',r=>AREAS[r.ar]],['Knot',r=>r.k],['Density (KPSI)',r=>r.d],['Foundation',r=>r.f],['Wefts, back',r=>r.w],['Edges, ends',r=>r.e],['Palette',r=>r.p],['Designs',r=>r.g]];
+const renderCmp=()=>{$('cmpA').value=cmpA;$('cmpB').value=cmpB;const a=byId[cmpA],b=byId[cmpB];if(!a||!b)return;
+ const diffs=[];if(a.kn[0]!==b.kn[0])diffs.push(`Knot: ${a.n} is ${KNAME[a.kn[0]]}, ${b.n} is ${KNAME[b.kn[0]]}. Check the back: ${a.kn[0]==='s'||b.kn[0]==='s'?'symmetric knots show two equal bumps':'look at the bump sizes'}.`);
+ if((a.wf[0]||2)!==(b.wf[0]||2))diffs.push(`Wefts: ${a.wf[0]} vs ${b.wf[0]} between rows. ${[a,b].find(r=>r.wf[0]===1)?.n||''}${[a,b].some(r=>r.wf[0]===1)?' shows weft dashes between every knot row.':''}`);
+ if(a.fd[0]!==b.fd[0])diffs.push(`Foundation: ${a.fd[0]} vs ${b.fd[0]}. Look at the fringe.`);
+ if((a.wc||[])[0]!==(b.wc||[])[0])diffs.push(`Weft colour: ${(a.wc||[])[0]||'undyed'} vs ${(b.wc||[])[0]||'undyed'}.`);
+ if(a.t!==b.t)diffs.push(`Production: ${TYPES[a.t].toLowerCase()} vs ${TYPES[b.t].toLowerCase()} — ${a.t==='city'||b.t==='city'?'curvilinear, cartoon-drawn vs angular, from memory':'compare regularity and foundation'}.`);
+ if(!diffs.length)diffs.push('Their structure is almost the same, so design, palette and fineness are what separate them. Expect real doubt between these two.');
+ $('cmpOut').innerHTML=`<div class="cmpgrid">${[a,b].map(r=>`<div class="cmpcol"><h3><a href="#region-${r.id}">${esc(r.n)}</a> <span class="fa">${esc(r.fa||'')}</span></h3><div class="cmppics"><div class="ill">${D.rugFor(r)}</div><div class="bk">${D.back(r)}</div></div></div>`).join('')}</div>
+ <div class="asks" style="margin:16px 0"><b>How to tell them apart</b><ul style="margin:6px 0 0;padding-left:1.2em">${diffs.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>
+ <div class="scroll"><table class="cmpt"><thead><tr><th></th><th>${esc(a.n)}</th><th>${esc(b.n)}</th></tr></thead><tbody>${ROWS.map(([l,f])=>{const x=f(a)||'',y=f(b)||'';return `<tr class="${x===y?'':'df'}"><th>${esc(l)}</th><td>${esc(x)}</td><td>${esc(y)}</td></tr>`}).join('')}</tbody></table></div><p class="note">Highlighted rows differ.</p>`};
+$('cmpA').onchange=e=>{cmpA=e.target.value;renderCmp()};$('cmpB').onchange=e=>{cmpB=e.target.value;renderCmp()};
+$('cmpSwap').onclick=()=>{[cmpA,cmpB]=[cmpB,cmpA];renderCmp()};
+$('cmpRand').onclick=()=>{const pick=()=>R[Math.floor(Math.random()*R.length)].id;cmpA=pick();do{cmpB=pick()}while(cmpB===cmpA);renderCmp()};
+window.__farshCmp=renderCmp;renderCmp();
+
+// ---------- Play: guess the place
+const QKEY='farsh.quiz.v1';let qs={best:0};try{qs=JSON.parse(localStorage.getItem(QKEY)||'{"best":0}')}catch{}
+let qmode='design',score=0,streak=0,qAsked=0,cur=null;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const sig=r=>[r.kn[0],r.wf[0],(r.wc||[])[0],r.dep,r.fd[0]].join();
+const PN=[...ANAT.map(([n,en,fa,tr,d])=>[fa,tr,en,d]),...TERMS.map(([en,fa,tr,d])=>[fa,tr,en,d]),...MOTIFS.map(([k,en,fa,tr,d])=>[fa,tr,en,d,k])];
+const newQ=()=>{let q;
+ if(qmode==='persian'){const pool=shuffle([...PN]);const ans=pool[0];const opts=shuffle([ans,...pool.slice(1).filter(p=>p[2]!==ans[2]).slice(0,3)]);q={prompt:`What does <span class="fa big">${esc(ans[0])}</span> <span class="tr">(${esc(ans[1])})</span> mean?`,pic:ans[4]?D.motif(ans[4]):'',opts:opts.map(o=>o[2]),ans:ans[2],why:`${ans[0]} (${ans[1]}) is ${ans[2]}: ${ans[3]}`}}
+ else{const pool=qmode==='back'?R.filter(r=>r.m||!r.inh):R;const a=pool[Math.floor(Math.random()*pool.length)];let ds=shuffle(R.filter(r=>r.id!==a.id&&(qmode==='back'?sig(r)!==sig(a):r.ar!==a.ar)));const seen=new Set([sig(a)]);if(qmode==='back')ds=ds.filter(r=>!seen.has(sig(r))&&seen.add(sig(r)));const opts=shuffle([a,...ds.slice(0,3)]);
+  q={prompt:qmode==='back'?'Which place has a back like this?':'Which place is this typical design from?',pic:qmode==='back'?`<div class="bk">${D.back(a)}</div><p class="note">${esc(D.backCaption(a).replace('Typical back, magnified: ',''))}</p>`:`<div class="ill">${D.rugFor(a)}</div>`,opts:opts.map(o=>o.n),ans:a.n,why:`${a.n}: ${a.k.toLowerCase()} knot, ${a.w.toLowerCase()}; ${a.g}.`,id:a.id}}
+ cur=q;$('qbox').innerHTML=`<p class="qprompt">${q.prompt}</p><div class="qpic">${q.pic}</div><div class="qopts">${q.opts.map((o,i)=>`<button class="btn qo" data-i="${i}">${esc(o)}</button>`).join('')}</div><div id="qfb" aria-live="polite"></div>`;updScore()};
+const updScore=()=>{$('qscore').innerHTML=`<span><b>${score}</b> / ${qAsked} correct</span><span>Streak <b>${streak}</b></span><span>Best streak <b>${qs.best||0}</b></span>`};
+$('qbox').addEventListener('click',e=>{const b=e.target.closest('.qo');if(b&&cur&&!cur.done){cur.done=1;qAsked++;const ok=cur.opts[+b.dataset.i]===cur.ans;if(ok){score++;streak++;if(streak>(qs.best||0)){qs.best=streak;try{localStorage.setItem(QKEY,JSON.stringify(qs))}catch{}}}else streak=0;
+ document.querySelectorAll('.qo').forEach((x,i)=>{x.disabled=true;if(cur.opts[i]===cur.ans)x.classList.add('ok');else if(x===b)x.classList.add('no')});
+ $('qfb').innerHTML=`<p class="${ok?'good':'bad'}"><b>${ok?'Correct!':'Not quite.'}</b> ${esc(cur.why)}</p><div class="go"><button class="btn pri" id="qnext">Next</button>${cur.id?`<a class="btn" href="#region-${cur.id}">Read about it</a>`:''}</div>`;updScore();$('qnext').focus()}
+ if(e.target.id==='qnext')newQ()});
+$('qmodes').onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;qmode=b.dataset.q;[...$('qmodes').children].forEach(c=>c.setAttribute('aria-pressed',c===b));newQ()};
+newQ();
+
+// ---------- Anatomy: tap a number or a name
+const aPic=$('anat-pic'),aLeg=$('anat-legend');
+const hlPart=n=>{aPic.querySelectorAll('[data-n]').forEach(g=>g.classList.toggle('hl',g.dataset.n===String(n)));aLeg.querySelectorAll('li').forEach((li,i)=>li.classList.toggle('hl',i+1===+n))};
+aPic.addEventListener('click',e=>{const g=e.target.closest('[data-n]');if(g){hlPart(g.dataset.n);aLeg.querySelectorAll('li')[g.dataset.n-1]?.scrollIntoView({block:'nearest',behavior:'smooth'})}});
+aLeg.addEventListener('click',e=>{const li=e.target.closest('li');if(li)hlPart([...aLeg.children].indexOf(li)+1)});
+aLeg.addEventListener('mouseover',e=>{const li=e.target.closest('li');if(li)hlPart([...aLeg.children].indexOf(li)+1)});
+
+
+// ---- swinging tassel fringe ----
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const knotCols=['#a3242b','#d9a521','#1f2d5c','#a3242b','#2f6b4f'];
+const buildFringe=el=>{if(!el)return;const n=Math.max(12,Math.floor((el.clientWidth-12)/11));if(el.children.length===n)return;el.innerHTML='';for(let i=0;i<n;i++){const t=document.createElement('i');const r=Math.sin(i*12.9898)*43758.5453;const f=r-Math.floor(r);t.style.setProperty('--h',(24+f*9).toFixed(1)+'px');t.style.setProperty('--k',knotCols[i%knotCols.length]);el.appendChild(t)}};
+const swing=(t,amp,delay)=>{if(RM.matches||!t.animate)return;t.getAnimations().forEach(a=>a.cancel());t.animate([{transform:'rotate(0)'},{transform:`rotate(${amp}deg)`},{transform:`rotate(${-amp*.65}deg)`},{transform:`rotate(${amp*.38}deg)`},{transform:`rotate(${-amp*.18}deg)`},{transform:'rotate(0)'}],{duration:1500,delay,easing:'ease-out'})};
+const wave=(el,x,dir,strength)=>{const ts=[...el.children];const left=el.getBoundingClientRect().left;ts.forEach(t=>{const tx=t.getBoundingClientRect().left-left+3;const d=Math.abs(tx-x);const amp=Math.max(0,strength-d/22)*(dir||(tx<x?-1:1));if(Math.abs(amp)>.6)swing(t,amp,d*1.4)})};
+['fringeTop','fringeEnd'].forEach(id=>{const el=$(id);if(!el)return;buildFringe(el);let lastX=null,lastT=0;
+ el.addEventListener('pointerdown',e=>{const x=e.clientX-el.getBoundingClientRect().left;wave(el,x,0,28)});
+ el.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const now=performance.now();const x=e.clientX-el.getBoundingClientRect().left;if(lastX!==null&&now-lastT<200){const dx=x-lastX;if(Math.abs(dx)>2){const t=[...el.children].find(c=>{const cx=c.getBoundingClientRect().left-el.getBoundingClientRect().left+3;return Math.abs(cx-x)<6});if(t)swing(t,Math.max(-22,Math.min(22,dx*1.6)),0)}}lastX=x;lastT=now});
+ el.addEventListener('pointerleave',()=>{lastX=null})});
+addEventListener('resize',()=>{buildFringe($('fringeTop'));buildFringe($('fringeEnd'))});
+setTimeout(()=>{const el=$('fringeTop');if(el)wave(el,0,1,10)},600);
+// ---- theme change as a circular reveal from the button ----
+$('theme').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const go=()=>{mode=b.dataset.m;try{localStorage.setItem('farsh.theme',mode)}catch{}applyTheme()};
+ if(!document.startViewTransition||RM.matches){go();return}
+ const r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,R=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
+ try{const vt=document.startViewTransition(go);vt.ready.then(()=>document.documentElement.animate({clipPath:[`circle(0 at ${x}px ${y}px)`,`circle(${R}px at ${x}px ${y}px)`]},{duration:550,easing:'ease-in-out',pseudoElement:'::view-transition-new(root)'})).catch(()=>{})}catch{go()}};
+// rug drawings turned into plain pictures once, for places that redraw them often (the rug map)
+const __png={};const rugPNG=(r,w=360)=>__png[r.id+':'+w]||(__png[r.id+':'+w]=new Promise(res=>{const u=rugURL(r);const im=new Image();im.decoding='async';im.onload=()=>{try{const vb=(D.rugFor(r).match(/viewBox="[\d. -]+ ([\d.]+) ([\d.]+)"/)||[0,2,3]);const h=Math.round(w*vb[2]/vb[1]);const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);res(c.toDataURL('image/png'))}catch{res(u)}};im.onerror=()=>res(u);im.src=u}));
+window.__farsh={rugPNG,fitAll,renderResult,renderH,R,byId,AREAS,OUT,CASPIAN,GULF,TYPES,TC,esc,D,favs,MOTIFS,shrink,getSample:()=>sample,rugURL:r=>__rc[r.id]||(__rc[r.id]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(D.rugFor(r)))};if((location.hash.slice(1)||'')==='map'&&window.__farshAtlas)window.__farshAtlas();
+}
+</script>
+<script src="atlas.js"></script>
+<script src="patterns.js"></script>
+<script src="studio.js"></script>
+<script src="timeline.js"></script>
+<script src="howmade.js"></script>
+<script src="sound.js"></script>
+<script>if(location.hash==='#howmade'&&window.__farshHowmade)window.__farshHowmade();if(location.hash==='#timeline'&&window.__farshTimeline)window.__farshTimeline();if(/^#studio/.test(location.hash)&&window.__farshStudio)window.__farshStudio();if(location.hash==='#map'&&window.__farshAtlas)window.__farshAtlas();if(location.hash==='#patterns'&&window.__farshPatterns)window.__farshPatterns()</script>
+</body>
+</html>
