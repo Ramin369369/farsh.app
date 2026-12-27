@@ -42,7 +42,7 @@ Using farsh369.com, once you own it:
 
 1. In **Settings > Pages**, enter `farsh369.com` under **Custom domain** and save. Do this before the DNS step.
 2. Where you bought the domain, add four `A` records for `@`: `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`, and a `CNAME` record for `www` pointing to `ramin369369.github.io`.
-3. When GitHub shows the domain as ready, tick **Enforce HTTPS**, then run the **Website** workflow once more so link previews use the new address.
+3. When GitHub shows the domain as ready, tick **Enforce HTTPS**. If the site was already live before you added the domain, run the **Website** workflow once more so link previews use the new address.
 
 Photo identification needs Claude, so the website links to the claude.ai version for it. Everything else runs in the visitor's browser.
 

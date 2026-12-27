@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // The site's address, for link previews and search engines. The deploy passes in the real one from GitHub Pages.
-const SITE_URL = (process.env.SITE_URL || 'https://farsh369.com').replace(/\/*$/, '/');
+const SITE_URL = (process.env.SITE_URL || 'https://farsh369.com').replace(/^http:/, 'https:').replace(/\/*$/, '/');
 const CLAUDE_URL = 'https://claude.ai/artifact/G6dxpmJKDNLKnT7jhn6ucA'; // where photo identification runs
 const TITLE = 'Farsh369: a guide to Persian rugs';
 const DESC = 'Explore 117 weaving cities, villages and tribes of Iran on a rug map, learn to read knots and motifs, and find out where your Persian rug was made. In English and Farsi.';
