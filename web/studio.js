@@ -6,7 +6,8 @@ const {R,byId,esc,D}=F;const SPEC=D.SPEC||{};
 const host=document.getElementById('studio');if(!host||!D.rugSpec)return;
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
 const svgURL=s=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
-const PUBLIC='https://claude.ai/artifact/G6dxpmJKDNLKnT7jhn6ucA';
+// shared designs open on the website when made there, otherwise in the claude.ai app
+const PUBLIC=window.FARSH_SITE?location.origin+location.pathname:'https://claude.ai/artifact/G6dxpmJKDNLKnT7jhn6ucA';
 // ---- options ----
 const SHAPES=[['rug','Rug','3 × 2 m'],['dozar','Dozar','2 × 1.4 m'],['square','Square','almost square'],['kellegi','Kellegi','long, 4 × 2 m'],['runner','Runner','hall runner']];
 const MEDS=[['none','None'],['round','Round'],['isfahan','Isfahan'],['kerman','Kerman'],['nain','Nain'],['mashhad','Mashhad'],['heriz','Heriz'],['hamadan','Hamadan'],['senneh','Senneh'],['mazlaghan','Mazlaghan'],['bijar','Bijar'],['diamond','Diamond'],['qashqai','Qashqai'],['lori','Lori'],['karaja','Karaja'],['sarab','Sarab'],['caucasian','Caucasian'],['kelardasht','Kelardasht'],['shahsavan','Shahsavan'],['bouquet','Bouquet'],['prayer','Prayer niche'],['tree','Tree of life']];
